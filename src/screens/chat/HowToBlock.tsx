@@ -1,13 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 /**
- * Shown under the big widget after "Использовать".
+ * Shown under the big widget after "Use widget".
  * iOS can't add widgets programmatically, so we explain 3 steps.
  */
 const steps = [
-  'Нажмите и удерживайте пустое место на экране Домой',
-  'Нажмите «Изменить» → «Добавить виджет»',
-  'Найдите AI Widgets и выберите этот виджет',
+  'Touch and hold an empty area on your Home Screen',
+  'Tap Edit → Add Widget',
+  'Find AI Widgets and choose this widget',
 ]
 
 export function HowToBlock() {

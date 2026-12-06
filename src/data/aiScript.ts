@@ -5,7 +5,8 @@ import type { Permission, WidgetSpec } from './types'
  * A rule may need a system permission: the chat then opens the permission drawer,
  * and applies `reply` on Allow or `denied` on Don't allow.
  *
- * Demo: "Сделай виджет погоды" → "Добавь фото моей собаки на фон" → "Добавь прогноз на неделю".
+ * Demo: "Make a weather widget" → "Add a photo of my dog as the background" → "Add a weekly forecast".
+ * Patterns also accept Russian so older prompts keep working.
  */
 export interface AiReply {
   text: string
@@ -29,47 +30,47 @@ export const rules: Rule[] = [
     test: /погод|weather/i,
     permission: 'location',
     reply: () => ({
-      text: 'Готово. Показываю погоду там, где вы сейчас.',
-      patch: { kind: 'weather', title: 'Погода', background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { temp: 3, city: 'Здесь' } },
-      suggestions: ['Добавь фото моей собаки на фон', 'Добавь прогноз на неделю'],
+      text: 'Done. Showing the weather where you are right now.',
+      patch: { kind: 'weather', title: 'Weather', background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { temp: 3, city: 'Here' } },
+      suggestions: ['Add a photo of my dog as the background', 'Add a weekly forecast'],
     }),
     denied: () => ({
-      text: 'Хорошо, без геопозиции. Показываю погоду в Москве, город можно сменить.',
-      patch: { kind: 'weather', title: 'Погода', background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { temp: 3, city: 'Москва' } },
-      suggestions: ['Покажи Санкт-Петербург', 'Добавь прогноз на неделю'],
+      text: 'Okay, no location. Showing the weather in London, you can change the city.',
+      patch: { kind: 'weather', title: 'Weather', background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { temp: 3, city: 'London' } },
+      suggestions: ['Show Paris instead', 'Add a weekly forecast'],
     }),
   },
   {
     id: 'photo',
-    test: /фото|собак|фон|photo/i,
+    test: /фото|собак|фон|photo|dog|background/i,
     permission: 'photos',
     reply: (s) => ({
-      text: 'Поставила фото на фон и затемнила его, чтобы текст читался.',
+      text: 'Set your photo as the background and dimmed it so the text stays readable.',
       patch: { options: { ...s.options, photo: true }, background: 'linear-gradient(180deg,#8d6e63,#3e2723)' },
-      suggestions: ['Добавь прогноз на неделю', 'Сделай текст крупнее'],
+      suggestions: ['Add a weekly forecast', 'Make the text bigger'],
     }),
     denied: () => ({
-      text: 'Без доступа к фото не получится. Могу подобрать красивый градиент.',
-      suggestions: ['Подбери градиент', 'Добавь прогноз на неделю'],
+      text: 'I can’t do that without photo access. I can pick a nice gradient instead.',
+      suggestions: ['Pick a gradient', 'Add a weekly forecast'],
     }),
   },
   {
     id: 'forecast',
-    test: /недел|прогноз|forecast/i,
+    test: /недел|прогноз|forecast|week/i,
     reply: (s) => ({
-      text: 'Добавила прогноз на 7 дней и увеличила виджет до среднего.',
+      text: 'Added a 7-day forecast and made the widget medium-sized.',
       patch: { size: 'M', options: { ...s.options, forecastDays: 7 } },
-      suggestions: ['Сделай текст крупнее', 'Верни маленький размер'],
+      suggestions: ['Make the text bigger', 'Back to small'],
     }),
   },
   {
     id: 'calendar',
-    test: /календар|встреч|calendar/i,
+    test: /календар|встреч|calendar|meeting|event/i,
     permission: 'calendar',
     reply: () => ({
-      text: 'Показываю ближайшие события из календаря.',
-      patch: { kind: 'calendar', title: 'Календарь', background: 'linear-gradient(180deg,#ff6b6b,#ff9f80)' },
-      suggestions: ['Только сегодня', 'Сделай тёмным'],
+      text: 'Showing your next events from Calendar.',
+      patch: { kind: 'calendar', title: 'Calendar', background: 'linear-gradient(180deg,#ff6b6b,#ff9f80)' },
+      suggestions: ['Today only', 'Make it dark'],
     }),
   },
   {
@@ -77,36 +78,36 @@ export const rules: Rule[] = [
     test: /шаг|steps|здоров/i,
     permission: 'health',
     reply: () => ({
-      text: 'Показываю шаги за сегодня из Здоровья.',
-      patch: { kind: 'steps', title: 'Шаги', background: 'linear-gradient(180deg,#34c759,#30b0c7)', options: { steps: 6840 } },
-      suggestions: ['Добавь цель 10 000', 'Сделай тёмным'],
+      text: 'Showing today’s steps from Health.',
+      patch: { kind: 'steps', title: 'Steps', background: 'linear-gradient(180deg,#34c759,#30b0c7)', options: { steps: 6840 } },
+      suggestions: ['Add a 10,000 goal', 'Make it dark'],
     }),
   },
   {
     id: 'size-small',
     test: /маленьк|small/i,
-    reply: () => ({ text: 'Вернула маленький размер.', patch: { size: 'S' } }),
+    reply: () => ({ text: 'Back to small.', patch: { size: 'S' } }),
   },
   {
     id: 'dark',
-    test: /тёмн|темн|dark|градиент/i,
-    reply: () => ({ text: 'Готово.', patch: { background: 'linear-gradient(135deg,#1c1c1e,#3a3a3c)' } }),
+    test: /тёмн|темн|dark|градиент|gradient/i,
+    reply: () => ({ text: 'Done.', patch: { background: 'linear-gradient(135deg,#1c1c1e,#3a3a3c)' } }),
   },
 ]
 
 export const fallback: AiReply = {
-  text: 'Пока я умею вот это. Выберите подсказку ниже.',
-  suggestions: ['Сделай виджет погоды', 'Добавь фото моей собаки на фон', 'Покажи шаги за сегодня'],
+  text: 'Here’s what I can do for now. Pick a suggestion below.',
+  suggestions: ['Make a weather widget', 'Add a photo of my dog as the background', 'Show today’s steps'],
 }
 
 /** Suggestions before the first message */
-export const starterSuggestions = ['Сделай виджет погоды', 'Покажи шаги за сегодня', 'Ближайшие встречи']
+export const starterSuggestions = ['Make a weather widget', 'Show today’s steps', 'My next meetings']
 
 export const findRule = (input: string) => rules.find((r) => r.test.test(input))
 
 export const permissionCopy: Record<Permission, { title: string; text: string }> = {
-  location: { title: 'Allow location access?', text: 'Чтобы показывать погоду там, где вы находитесь.' },
-  photos: { title: 'Allow photo access?', text: 'Вы выберете одно фото, остальные останутся закрытыми.' },
-  calendar: { title: 'Allow calendar access?', text: 'Виджет покажет ближайшие события.' },
-  health: { title: 'Allow Health access?', text: 'Виджет покажет шаги за сегодня.' },
+  location: { title: 'Allow location access?', text: 'So the widget shows the weather where you are.' },
+  photos: { title: 'Allow photo access?', text: 'You pick one photo, the rest stay private.' },
+  calendar: { title: 'Allow calendar access?', text: 'The widget will show your next events.' },
+  health: { title: 'Allow Health access?', text: 'The widget will show today’s steps.' },
 }

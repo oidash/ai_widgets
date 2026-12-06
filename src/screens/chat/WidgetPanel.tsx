@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { ChevronLeft, ChevronUp, Maximize2 } from 'lucide-react'
+import { ChevronLeft, ChevronUp } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { WidgetView, WIDGET_SIZE } from '@/components/widget/WidgetView'
 import { Button } from '@/components/ui/button'
@@ -16,8 +16,8 @@ const fit = (size: keyof typeof WIDGET_SIZE, maxW: number, maxH: number, maxScal
 
 /**
  * Top panel of the chat screen, behaves like a sheet pulled from the top.
- * Collapsed: widget + "Развернуть". Expanded (tap button, tap widget or drag the grabber down):
- * panel fills the screen, widget scales up, "Использовать" appears. "Использовать" reveals the
+ * Collapsed: widget only. Expanded (tap the widget or drag/tap the grabber):
+ * panel fills the screen, widget scales up, "Use widget" appears. "Use widget" reveals the
  * how-to block below. Drag the grabber up or tap the chevron to collapse.
  */
 export function WidgetPanel() {
@@ -52,21 +52,21 @@ export function WidgetPanel() {
       style={{ height }}
     >
       <nav className="flex h-11 shrink-0 items-center px-2 pt-safe-top box-content">
-        <Button variant="ghost" className="text-[17px]" onClick={() => dispatch({ type: 'goHome' })}>
-          <ChevronLeft className="size-5" /> Назад
-        </Button>
+        <button
+          aria-label="Back"
+          onClick={() => dispatch({ type: 'goHome' })}
+          className="ml-2 grid size-10 place-items-center rounded-full bg-muted text-foreground transition-transform active:scale-90"
+        >
+          <ChevronLeft className="size-[22px] -translate-x-px" strokeWidth={2.2} />
+        </button>
       </nav>
 
       <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-5 pt-3">
         <WidgetView spec={draft} scale={scale} busy={busy} onClick={() => !expanded && setExpanded(true)} />
 
-        {expanded ? (
+        {expanded && (
           <Button size="lg" className="h-[52px] w-full shrink-0 rounded-2xl text-[17px]" onClick={() => dispatch({ type: 'use' })}>
-            Использовать
-          </Button>
-        ) : (
-          <Button variant="secondary" size="sm" className="rounded-full" onClick={() => setExpanded(true)}>
-            <Maximize2 /> Развернуть
+            Use widget
           </Button>
         )}
 
@@ -77,7 +77,7 @@ export function WidgetPanel() {
       <div
         className={cn('flex h-7 shrink-0 cursor-grab touch-none items-center justify-center', expanded && 'mb-[var(--safe-bottom)]')}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
-        aria-label={expanded ? 'Свернуть' : 'Развернуть'} role="button"
+        aria-label={expanded ? 'Collapse' : 'Expand'} role="button"
       >
         {expanded ? <ChevronUp className="size-5 text-muted-foreground" /> : <div className="h-[5px] w-9 rounded-full bg-muted-foreground/30" />}
       </div>

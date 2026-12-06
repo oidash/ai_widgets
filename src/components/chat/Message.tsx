@@ -23,7 +23,7 @@ export function UserMessage({ children }: { children: ReactNode }) {
 }
 
 /** `text` undefined = the bot is still working on it */
-export function BotMessage({ text, live, thinkingLabel = 'Собираю виджет…' }: { text?: string; live: boolean; thinkingLabel?: string }) {
+export function BotMessage({ text, live, thinkingLabel = 'Building your widget…' }: { text?: string; live: boolean; thinkingLabel?: string }) {
   const thinking = text === undefined
   return (
     <motion.div layout="position" {...RISE} className="flex w-full items-start gap-2.5">

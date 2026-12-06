@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useApp } from '@/app/store'
 import { useChat } from '@/app/useChat'
 import { Conversation, ConversationContent } from '@/components/ai-elements/conversation'
+import { useStickToBottomContext } from 'use-stick-to-bottom'
 import { BotMessage, UserMessage } from '@/components/chat/Message'
 import { IOSKeyboard, KEYBOARD_HEIGHT, KEYBOARD_SPRING } from '@/components/IOSKeyboard'
-import { ProgressiveBlur } from '@/components/ProgressiveBlur'
 import { WidgetPanel, PANEL_COLLAPSED } from './WidgetPanel'
 import { ChatInput, type ChatInputHandle } from './ChatInput'
 import { PermissionDrawer } from './PermissionDrawer'
@@ -13,7 +13,7 @@ import { PermissionDrawer } from './PermissionDrawer'
 /**
  * Screen 2. Widget panel on top (expands like a sheet), the thread below it anchored to the bottom,
  * so turns appear right above the input. Input dock (Suggestions + field) floats over the thread on a
- * progressive blur; tapping the field raises the drawn iOS keyboard and the dock rides up on top of it.
+ * soft white blur (keyboard open only, below the bubbles); tapping the field raises the drawn iOS keyboard and the dock rides up on top of it.
  * Tapping the thread dismisses the keyboard. Permission requests come up in a bottom drawer.
  */
 export function ChatScreen() {
@@ -42,14 +42,28 @@ export function ChatScreen() {
   return (
     <div className="absolute inset-0 bg-muted">
       <div className="absolute inset-x-0 bottom-0" style={{ top: PANEL_COLLAPSED }}>
-        <Conversation className="h-full" onPointerDown={() => focused && (document.activeElement as HTMLElement)?.blur()}>
+        {/* Soft white blur behind the input, only while typing. Bottom-most layer: bubbles stay sharp above it */}
+        <AnimatePresence>
+          {focused && (
+            <motion.div
+              key="input-blur"
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 z-0"
+              style={{ bottom: KEYBOARD_HEIGHT, height: dockH + 80 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, ease: 'easeOut' }}
+            >
+              <div className="absolute -inset-x-10 -bottom-10 top-6 rounded-[50%] bg-white blur-2xl" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <Conversation className="relative z-10 h-full" onPointerDown={() => focused && (document.activeElement as HTMLElement)?.blur()}>
           <ConversationContent
-            className="min-h-full justify-end gap-5 px-4 pt-6 transition-[padding] duration-300 ease-ios"
+            className="min-h-full justify-end gap-5 px-4 pt-6"
             style={{ paddingBottom: dockH + kb + 12 }}
           >
-            {state.messages.length === 0 && !state.busy && (
-              <p className="pb-2 text-center text-muted-foreground">Опишите, что показать на виджете</p>
-            )}
             {state.messages.map((m) => {
               if (m.from === 'user') return <UserMessage key={m.id}>{m.text}</UserMessage>
               const n = bot++
@@ -57,6 +71,7 @@ export function ChatScreen() {
             })}
             {state.busy && <BotMessage key={`bot-${bot}`} live />}
           </ConversationContent>
+          <KeepBottom trigger={focused} />
         </Conversation>
 
         {/* Input dock: rides on top of the keyboard, thread blurs progressively underneath it */}
@@ -65,8 +80,7 @@ export function ChatScreen() {
           animate={{ y: -kb, paddingBottom: dockPad }}
           transition={KEYBOARD_SPRING}
         >
-          <ProgressiveBlur side="bottom" height={dockH + 40} className="!z-0" />
-          <div ref={dockInner} className="relative z-10">
+          <div ref={dockInner}>
             <ChatInput
               ref={input}
               suggestions={state.suggestions}
@@ -90,4 +104,14 @@ export function ChatScreen() {
       <PermissionDrawer ask={state.permissionAsk?.permission} onAnswer={answerPermission} />
     </div>
   )
+}
+
+/** The thread gets shorter when the keyboard comes up: keep the latest turn in view */
+function KeepBottom({ trigger }: { trigger: unknown }) {
+  const { scrollToBottom } = useStickToBottomContext()
+  useEffect(() => {
+    const t = setTimeout(() => scrollToBottom('smooth'), 30)
+    return () => clearTimeout(t)
+  }, [trigger, scrollToBottom])
+  return null
 }

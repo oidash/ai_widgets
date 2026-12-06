@@ -5,7 +5,7 @@ import { permissionCopy } from '@/data/aiScript'
 import type { Permission } from '@/data/types'
 
 /**
- * Bottom drawer (vaul) asking for a system permission. Swipe down or tap outside = "Не разрешать".
+ * Bottom drawer (vaul) asking for a system permission. Swipe down or tap outside = "Don’t Allow".
  * Portals into the phone screen so it stays inside the frame.
  */
 export function PermissionDrawer({ ask, onAnswer }: { ask?: Permission; onAnswer: (allow: boolean) => void }) {
@@ -19,8 +19,8 @@ export function PermissionDrawer({ ask, onAnswer }: { ask?: Permission; onAnswer
           <DrawerDescription className="text-[15px]">{copy?.text}</DrawerDescription>
         </DrawerHeader>
         <DrawerFooter className="pb-[calc(var(--safe-bottom)+8px)]">
-          <Button size="lg" className="h-[52px] rounded-2xl text-[17px]" onClick={() => onAnswer(true)}>Разрешить</Button>
-          <Button size="lg" variant="ghost" className="h-[52px] rounded-2xl text-[17px]" onClick={() => onAnswer(false)}>Не разрешать</Button>
+          <Button size="lg" className="h-[52px] rounded-2xl text-[17px]" onClick={() => onAnswer(true)}>Allow</Button>
+          <Button size="lg" variant="ghost" className="h-[52px] rounded-2xl text-[17px]" onClick={() => onAnswer(false)}>Don’t Allow</Button>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>

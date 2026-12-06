@@ -20,9 +20,9 @@ export interface AppState {
   suggestions: string[]
   /** AI is "generating": widget shows the reveal state */
   busy: boolean
-  /** Top panel expanded (big widget + "Использовать") */
+  /** Top panel expanded (big widget + "Use widget") */
   expanded: boolean
-  /** "Использовать" pressed: how-to block is shown */
+  /** "Use widget" pressed: how-to block is shown */
   used: boolean
   /** Permission drawer is open for this permission; `prompt` is resumed after the answer */
   permissionAsk?: { permission: Permission; prompt: string }
@@ -56,13 +56,16 @@ const initial: AppState = {
   denied: [],
 }
 
+/** The bot opens every chat with an offer to build the widget */
+const GREETING: ChatMessage = { id: 'greeting', from: 'ai', text: 'Hi! Let’s make your widget. Tell me what it should show, or pick an idea below.' }
+
 function reducer(s: AppState, a: Action): AppState {
   switch (a.type) {
     case 'select':
       return { ...s, selectedId: a.id }
     case 'openChat':
       return {
-        ...s, screen: 'chat', messages: [], suggestions: starterSuggestions, busy: false, expanded: false, used: false,
+        ...s, screen: 'chat', messages: [GREETING], suggestions: starterSuggestions, busy: false, expanded: false, used: false,
         draft: a.widget ? { ...a.widget, id: `w-${Date.now()}` } : newWidget(),
       }
     case 'goHome':

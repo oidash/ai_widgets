@@ -54,8 +54,8 @@ export function WidgetView({ spec, scale = 1, busy = false, className, onClick }
           <div className="h-2 w-3/4 rounded-full bg-white/50" />
           <div className="h-2 w-1/2 rounded-full bg-white/40" />
         </div>
-        {spec.options.forecastDays ? <div className="text-xs opacity-80">Прогноз на {String(spec.options.forecastDays)} дней</div> : null}
-        {spec.options.photo ? <div className="absolute top-3 right-3 rounded-full bg-black/30 px-2 py-0.5 text-[10px]">фото</div> : null}
+        {spec.options.forecastDays ? <div className="text-xs opacity-80">{String(spec.options.forecastDays)}-day forecast</div> : null}
+        {spec.options.photo ? <div className="absolute top-3 right-3 rounded-full bg-black/30 px-2 py-0.5 text-[10px]">photo</div> : null}
       </div>
     </div>
   )

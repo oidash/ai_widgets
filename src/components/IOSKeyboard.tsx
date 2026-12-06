@@ -6,11 +6,11 @@ import { cn } from '@/lib/utils'
 export const KEYBOARD_HEIGHT = 291
 export const KEYBOARD_SPRING = { type: 'spring', stiffness: 420, damping: 42, mass: 1 } as const
 
-const RU = ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбю']
-const NUM = ['1234567890', '-/:;()₽&@"', '.,?!\'']
+const ABC = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
+const NUM = ['1234567890', '-/:;()$&@"', '.,?!\'']
 
 /**
- * Drawn iOS system keyboard (Russian layout) for the prototype: the real one can't show inside the phone frame.
+ * Drawn iOS system keyboard (English QWERTY) for the prototype: the real one can't show inside the phone frame.
  * Every key types into the focused field; keys never take focus (pointerdown is prevented), so the caret stays put.
  * Letters show lowercase, Shift lights up automatically at the start of a sentence, Backspace repeats when held.
  */
@@ -30,7 +30,7 @@ export function IOSKeyboard({ open, autoShift, onType, onBackspace, onReturn }: 
     setShift(null)
   }
 
-  const rows = nums ? NUM : RU
+  const rows = nums ? NUM : ABC
   return (
     <AnimatePresence>
       {open && (
@@ -46,7 +46,7 @@ export function IOSKeyboard({ open, autoShift, onType, onBackspace, onReturn }: 
         >
           <div className="flex flex-col gap-3">
             <Row>{[...rows[0]].map((c) => <Key key={c} label={caps && !nums ? c.toUpperCase() : c} onPress={() => type(c)} />)}</Row>
-            <Row>{[...rows[1]].map((c) => <Key key={c} label={caps && !nums ? c.toUpperCase() : c} onPress={() => type(c)} />)}</Row>
+            <Row className={nums ? undefined : 'px-[19px]'}>{[...rows[1]].map((c) => <Key key={c} label={caps && !nums ? c.toUpperCase() : c} onPress={() => type(c)} />)}</Row>
             <Row>
               {nums ? (
                 <Fn className="w-[46px] text-[15px]" onPress={() => {}}>#+=</Fn>
@@ -55,17 +55,17 @@ export function IOSKeyboard({ open, autoShift, onType, onBackspace, onReturn }: 
                   <ShiftIcon filled={caps} />
                 </Fn>
               )}
-              <div className="flex flex-1 justify-center gap-[5px]">
+              <div className="flex flex-1 justify-center gap-[6px] px-[8px]">
                 {[...rows[2]].map((c) => (
-                  <Key key={c} label={caps && !nums ? c.toUpperCase() : c} onPress={() => type(c)} className={nums ? 'w-[46px] flex-none' : undefined} />
+                  <Key key={c} label={caps && !nums ? c.toUpperCase() : c} onPress={() => type(c)} className={nums ? 'w-[46px] flex-none' : 'w-[33px] flex-none'} />
                 ))}
               </div>
-              <Fn className="w-[42px]" onPress={onBackspace} repeat aria-label="Удалить"><BackspaceIcon /></Fn>
+              <Fn className="w-[42px]" onPress={onBackspace} repeat aria-label="Delete"><BackspaceIcon /></Fn>
             </Row>
             <Row>
-              <Fn className="w-[88px] text-[16px]" onPress={() => setNums(!nums)}>{nums ? 'АБВ' : '123'}</Fn>
-              <Key label="пробел" className="flex-1 text-[16px]" onPress={() => { onType(' '); setShift(null) }} noPopup />
-              <Fn className="w-[88px] bg-[#0A84FF] text-[16px] text-white active:bg-[#0A84FF]/80" onPress={onReturn}>Отпр.</Fn>
+              <Fn className="w-[88px] text-[16px]" onPress={() => setNums(!nums)}>{nums ? 'ABC' : '123'}</Fn>
+              <Key label="space" className="flex-1 text-[16px]" onPress={() => { onType(' '); setShift(null) }} noPopup />
+              <Fn className="w-[88px] bg-[#0A84FF] text-[16px] text-white active:bg-[#0A84FF]/80" onPress={onReturn}>send</Fn>
             </Row>
           </div>
           {/* Bottom strip: globe and dictation */}
@@ -79,7 +79,7 @@ export function IOSKeyboard({ open, autoShift, onType, onBackspace, onReturn }: 
   )
 }
 
-const Row = ({ children }: { children: ReactNode }) => <div className="flex h-[42px] gap-[5px]">{children}</div>
+const Row = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cn('flex h-[42px] gap-[6px]', className)}>{children}</div>
 
 /** Letter key: white, shows the iOS callout (an enlarged copy above the finger) while pressed */
 function Key({ label, onPress, className, noPopup }: { label: string; onPress: () => void; className?: string; noPopup?: boolean }) {

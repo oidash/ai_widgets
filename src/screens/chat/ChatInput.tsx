@@ -77,7 +77,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
               value={text}
               inputMode="none"
               enterKeyHint="send"
-              placeholder="Что изменить?"
+              placeholder="Describe a change"
               onChange={(e) => setText(e.target.value)}
               onFocus={() => onFocusChange(true)}
               onBlur={() => onFocusChange(false)}
@@ -90,7 +90,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
               <InputGroupButton
                 size="icon-sm"
                 variant="default"
-                aria-label="Отправить"
+                aria-label="Send"
                 disabled={!canSend}
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => submit(text)}
