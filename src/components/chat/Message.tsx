@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
  * Chat turns, after Cuelark UI "Message" (https://ui.cuelark.com/components/message, MIT):
  * user turns sit in a compact bubble on the right, assistant turns read as plain text on the left with an avatar.
  * The thread is bottom-anchored, so a new turn rises in right above the input and older ones slide up.
- * Bot row after libraries.dev bots chat mock (MIT): green "flower" BotAvatar, a shimmering "thinking" label
+ * Bot row after libraries.dev bots chat mock (MIT): blue "clover" BotAvatar (Daria 2026-12-07; was green flower), a shimmering "thinking" label
  * while working, then the reply streams in word by word.
  */
 const RISE = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { type: 'spring', stiffness: 380, damping: 32 } } as const
@@ -28,7 +28,7 @@ export function BotMessage({ text, live, thinkingLabel = 'Building your widgetâ€
   return (
     <motion.div layout="position" {...RISE} className="flex w-full items-start gap-2.5">
       <div className="size-8 shrink-0">
-        <BotAvatar type="flower" size={32} state={thinking ? 'working' : 'default'} paused={!live} />
+        <BotAvatar type="clover" size={32} state={thinking ? 'working' : 'default'} paused={!live} />
       </div>
       <div className="min-h-8 min-w-0 flex-1 pt-[5px] text-[16px] leading-[22px]">
         {thinking ? <span className="t-shimmer" data-text={thinkingLabel}>{thinkingLabel}</span> : <StreamedText text={text} />}

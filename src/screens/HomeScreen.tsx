@@ -1,4 +1,5 @@
 import { Sparkles } from 'lucide-react'
+import { BotAvatar } from 'bot-avatars'
 import { useApp } from '@/app/store'
 import { examples, featured } from '@/data/templates'
 import { Carousel3D } from '@/components/Carousel3D'
@@ -57,7 +58,12 @@ export function HomeScreen() {
       <div className="no-scrollbar h-full overflow-y-auto pt-safe-top text-center">
         {/* First view (fixed layout tuned by Daria): title 171px from screen top, cards 317px, 'or' line 585px + CTA 615px fixed, gallery heading ~760px */}
         <div className="flex h-[746px] flex-col items-center gap-[2px] pt-[117px]">
-          <header className="px-6">
+          <header className="relative px-6">
+            {/* Animated bot (libraries.dev bots, blue clover, medium 64px) above the title; absolutely placed so the
+                title and everything below keep their position */}
+            <Fade delay={0} className="absolute bottom-full left-1/2 mb-[10px] -translate-x-1/2">
+              <BotAvatar type="clover" size={64} />
+            </Fade>
             <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight"><RiseText text={TITLE} /></h1>
           </header>
 
