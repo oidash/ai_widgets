@@ -2,10 +2,8 @@ import type { WidgetSpec } from './types'
 import { CUSTOM_WIDGETS, type CustomWidgetDef } from '@/components/custom/widgets'
 
 /**
- * Home content: Daria's custom widgets (components/custom/widgets.tsx), new random pick on every page load.
- * Carousel = 5 of them, always 2 horizontal + 3 square, alternating (square, wide, square, wide, square) so
- * squares and horizontals always sit together; the rest go to the gallery. The old wigggle-ui widgets are
- * still in components/wigggle if ever needed.
+ * Home content: Daria's custom widgets (components/custom/widgets.tsx).
+ * Carousel = 5 fixed widgets (CAROUSEL_IDS), the rest go to the gallery in random order.
  */
 const shuffle = <T,>(a: T[]) => {
   const r = [...a]
@@ -20,13 +18,13 @@ const fromCustom = (w: CustomWidgetDef): WidgetSpec => ({
   id: `cw-${w.id}`, customId: w.id, kind: 'blank', title: w.title, size: w.size, background: '#ffffff', options: {},
 })
 
-const squares = shuffle(CUSTOM_WIDGETS.filter((w) => w.size === 'S'))
-const wides = shuffle(CUSTOM_WIDGETS.filter((w) => w.size === 'M'))
-const carousel = [squares[0], wides[0], squares[1], wides[1], squares[2]]
+/** Carousel is fixed (Daria 2026-12-06): quote → music → leaves clock → meeting → calendar */
+const CAROUSEL_IDS = ['quote', 'music', 'leaves', 'meeting', 'calendar']
+const carousel = CAROUSEL_IDS.map((id) => CUSTOM_WIDGETS.find((w) => w.id === id)!)
 export const featured: WidgetSpec[] = carousel.map(fromCustom)
 export const examples: WidgetSpec[] = shuffle(CUSTOM_WIDGETS.filter((w) => !carousel.includes(w))).map(fromCustom)
-/** Carousel starts on the middle card, so a horizontal widget sits on each side of it */
-export const FEATURED_START = 2
+/** Carousel starts on the first card (the quote) */
+export const FEATURED_START = 0
 
 export const allTemplates = [...featured, ...examples]
 

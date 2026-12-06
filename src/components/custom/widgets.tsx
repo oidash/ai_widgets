@@ -8,6 +8,7 @@ import coverLeft from '@/assets/widgets/cover-left.jpg'
 import coverRight from '@/assets/widgets/cover-right.jpg'
 import leaves from '@/assets/widgets/leaves.jpg'
 import flowers from '@/assets/widgets/flowers.jpg'
+import daughter from '@/assets/widgets/daughter.jpg'
 import pod1 from '@/assets/widgets/pod-1.jpg'
 import pod2 from '@/assets/widgets/pod-2.jpg'
 import pod3 from '@/assets/widgets/pod-3.jpg'
@@ -30,7 +31,6 @@ const mix = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5)
 const MEN = mix([avM32, avM75, avM46, avM8])
 const WOMEN = mix([avW44, avW68, avW12, avW90])
 const AVATARS = mix([...MEN, ...WOMEN])
-const avatar = MEN[0] // Zion
 const meetingAvatar = MEN[1] // Jack
 const memojiDavid = MEN[2]
 const memojiSara = WOMEN[0]
@@ -69,6 +69,7 @@ const PILL_GLASS: CSSProperties = {
 
 const LIME = '#D9F99D'
 const LILAC = '#E9B8F5'
+const PINK = '#F9A8D4'
 
 function Surface({ style, glass, className, children }: { style?: CSSProperties; glass?: boolean; className?: string; children?: ReactNode }) {
   return (
@@ -186,13 +187,13 @@ function Meeting() {
 function Contact() {
   return (
     <Surface glass className="flex flex-col items-center" style={{ padding: PAD }}>
-      <Img src={avatar} className="size-[50px] shrink-0 rounded-full shadow-[0_6px_14px_rgba(0,0,0,0.35)]" />
-      <div className="mt-[7px] text-[16px] leading-[19px] font-bold text-white/90">Zion Carter</div>
-      <div className="text-[12px] leading-[15px] font-semibold text-white/45">best dude</div>
+      <Img src={daughter} className="size-[50px] shrink-0 rounded-full shadow-[0_6px_14px_rgba(0,0,0,0.35)]" />
+      <div className="mt-[7px] text-[16px] leading-[19px] font-bold text-white/90">Lily Carter</div>
+      <div className="text-[12px] leading-[15px] font-semibold text-white/45">lovely daughter</div>
       <div className="mt-auto flex gap-[9px]">
         {[Phone, MessageCircle, Video].map((Icon, i) => (
           <div key={i} className="grid size-[34px] place-items-center rounded-full bg-black/35">
-            <Icon className="size-[15px]" style={{ color: LIME, fill: LIME }} strokeWidth={1.5} />
+            <Icon className="size-[15px]" style={{ color: PINK, fill: PINK }} strokeWidth={1.5} />
           </div>
         ))}
       </div>
