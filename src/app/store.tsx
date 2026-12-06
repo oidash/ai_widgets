@@ -1,0 +1,127 @@
+import { createContext, useContext, useReducer, type ReactNode } from 'react'
+import type { ChatMessage, Permission, WidgetSpec } from '@/data/types'
+import { featured, newWidget } from '@/data/templates'
+import { starterSuggestions } from '@/data/aiScript'
+
+/**
+ * All app state + navigation in one reducer (no router library).
+ * Screens: home → chat. The chat screen has an expandable top panel (widget) and
+ * a permission drawer; both are state here so any component can drive them.
+ */
+export type Screen = 'home' | 'chat'
+
+export interface AppState {
+  screen: Screen
+  /** Carousel selection on Home (one is preselected) */
+  selectedId: string
+  /** How the chat was opened: Generate button = build a new widget, gallery tap = change the picked one */
+  chatMode: ChatMode
+  /** Widget being edited */
+  draft: WidgetSpec
+  messages: ChatMessage[]
+  suggestions: string[]
+  /** AI is "generating": widget shows the reveal state */
+  busy: boolean
+  /** Top panel expanded (big widget + "Use widget") */
+  expanded: boolean
+  /** "Use widget" pressed: how-to block is shown */
+  used: boolean
+  /** Permission drawer is open for this permission; `prompt` is resumed after the answer */
+  permissionAsk?: { permission: Permission; prompt: string }
+  granted: Permission[]
+  denied: Permission[]
+}
+
+export type Action =
+  | { type: 'select'; id: string }
+  | { type: 'openChat'; mode: ChatMode; widget?: WidgetSpec }
+  | { type: 'goHome' }
+  | { type: 'updateDraft'; patch: Partial<WidgetSpec> }
+  | { type: 'addMessage'; message: ChatMessage }
+  | { type: 'setSuggestions'; suggestions: string[] }
+  | { type: 'setBusy'; busy: boolean }
+  | { type: 'setExpanded'; expanded: boolean }
+  | { type: 'use' }
+  | { type: 'askPermission'; permission: Permission; prompt: string }
+  | { type: 'answerPermission'; allow: boolean }
+
+const initial: AppState = {
+  screen: 'home',
+  selectedId: featured[0].id,
+  chatMode: 'create',
+  draft: newWidget(),
+  messages: [],
+  suggestions: starterSuggestions,
+  busy: false,
+  expanded: false,
+  used: false,
+  granted: [],
+  denied: [],
+}
+
+export type ChatMode = 'create' | 'edit'
+
+/** The bot opens the chat and the input invites the next step, worded for each way in */
+export const CHAT_COPY: Record<ChatMode, { greeting: string; placeholder: string }> = {
+  create: {
+    greeting: 'Hi! I’ll help you build your widget from scratch. What should it show? Describe it or pick an idea below.',
+    placeholder: 'Describe your widget',
+  },
+  edit: {
+    greeting: 'Nice pick! What would you like to change? Colors, content, size, anything.',
+    placeholder: 'Describe a change',
+  },
+}
+const EDIT_SUGGESTIONS = ['Make it dark', 'Add a photo of my dog as the background', 'Make it a weather widget']
+
+function reducer(s: AppState, a: Action): AppState {
+  switch (a.type) {
+    case 'select':
+      return { ...s, selectedId: a.id }
+    case 'openChat':
+      return {
+        ...s, screen: 'chat', chatMode: a.mode,
+        messages: [{ id: 'greeting', from: 'ai', text: CHAT_COPY[a.mode].greeting }],
+        suggestions: a.mode === 'edit' ? EDIT_SUGGESTIONS : starterSuggestions, busy: false, expanded: false, used: false,
+        draft: a.widget ? { ...a.widget, id: `w-${Date.now()}` } : newWidget(),
+      }
+    case 'goHome':
+      return { ...s, screen: 'home', permissionAsk: undefined }
+    case 'updateDraft':
+      // A new kind (e.g. clock → weather) drops the ready-made wigggle tile so the change is visible
+      return { ...s, draft: { ...s.draft, ...a.patch, ...(a.patch.kind && a.patch.kind !== s.draft.kind ? { wiggleId: undefined } : {}) } }
+    case 'addMessage':
+      return { ...s, messages: [...s.messages, a.message] }
+    case 'setSuggestions':
+      return { ...s, suggestions: a.suggestions }
+    case 'setBusy':
+      return { ...s, busy: a.busy }
+    case 'setExpanded':
+      return { ...s, expanded: a.expanded, used: a.expanded ? s.used : false }
+    case 'use':
+      return { ...s, used: true, expanded: true }
+    case 'askPermission':
+      return { ...s, permissionAsk: { permission: a.permission, prompt: a.prompt } }
+    case 'answerPermission': {
+      if (!s.permissionAsk) return s
+      const p = s.permissionAsk.permission
+      return a.allow
+        ? { ...s, granted: [...s.granted, p], permissionAsk: undefined }
+        : { ...s, denied: [...s.denied, p], permissionAsk: undefined }
+    }
+  }
+}
+
+type Ctx = { state: AppState; dispatch: (a: Action) => void }
+const AppCtx = createContext<Ctx | null>(null)
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, initial)
+  return <AppCtx.Provider value={{ state, dispatch }}>{children}</AppCtx.Provider>
+}
+
+export function useApp() {
+  const v = useContext(AppCtx)
+  if (!v) throw new Error('useApp must be used inside AppProvider')
+  return v
+}
