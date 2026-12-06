@@ -2,7 +2,8 @@ import { useRef, useState, type PointerEvent } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useApp } from '@/app/store'
-import { WidgetView, WIDGET_SIZE } from '@/components/widget/WidgetView'
+import { WIDGET_SIZE } from '@/components/widget/WidgetView'
+import { WidgetStage } from '@/components/widget/WidgetStage'
 import { HowToBlock } from './HowToBlock'
 import { cn } from '@/lib/utils'
 
@@ -63,7 +64,7 @@ export function WidgetPanel() {
       </nav>
 
       <div className={cn('no-scrollbar flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-5', expanded ? 'pt-[calc(var(--safe-top)+52px)]' : 'pt-[calc(var(--safe-top)+4px)]')}>
-        <WidgetView spec={draft} scale={scale} busy={busy} onClick={() => !expanded && setExpanded(true)} />
+        <WidgetStage spec={draft} scale={scale} busy={busy} onClick={() => !expanded && setExpanded(true)} />
 
         {expanded && (
           // Same look as Home's "Generate widget" CTA

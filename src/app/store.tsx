@@ -88,7 +88,8 @@ function reducer(s: AppState, a: Action): AppState {
     case 'goHome':
       return { ...s, screen: 'home', permissionAsk: undefined }
     case 'updateDraft':
-      return { ...s, draft: { ...s.draft, ...a.patch } }
+      // A new kind (e.g. clock → weather) drops the ready-made wigggle tile so the change is visible
+      return { ...s, draft: { ...s.draft, ...a.patch, ...(a.patch.kind && a.patch.kind !== s.draft.kind ? { wiggleId: undefined } : {}) } }
     case 'addMessage':
       return { ...s, messages: [...s.messages, a.message] }
     case 'setSuggestions':

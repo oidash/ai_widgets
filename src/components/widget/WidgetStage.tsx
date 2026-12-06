@@ -1,0 +1,78 @@
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, type Transition } from 'motion/react'
+import type { WidgetSpec } from '@/data/types'
+import { WidgetView, WIDGET_SIZE } from './WidgetView'
+
+/**
+ * The widget at the top of the chat, and how it changes on every request:
+ *   1. a prompt is sent → the widget steps out and a placeholder of the same size takes its place
+ *   2. the AI is done   → the placeholder steps out and the updated widget comes in
+ * Every change goes through here, so the final animation (Daria will send it) only replaces
+ * the three motion presets below: PLACEHOLDER, WIDGET_IN and WIDGET_OUT.
+ */
+const SPRING: Transition = { type: 'spring', stiffness: 260, damping: 26 }
+
+/** Placeholder appearing / leaving */
+const PLACEHOLDER = {
+  initial: { opacity: 0, scale: 0.96 },
+  animate: { opacity: 1, scale: 1, transition: { duration: 0.25, ease: 'easeOut' } },
+  exit: { opacity: 0, scale: 1.02, transition: { duration: 0.2, ease: 'easeIn' } },
+} as const
+
+/** Updated widget arriving */
+const WIDGET_IN = {
+  initial: { opacity: 0, scale: 0.9, filter: 'blur(8px)' },
+  animate: { opacity: 1, scale: 1, filter: 'blur(0px)', transition: SPRING },
+} as const
+
+/** Old widget leaving when a request starts */
+const WIDGET_OUT = { exit: { opacity: 0, scale: 0.96, filter: 'blur(4px)', transition: { duration: 0.2, ease: 'easeIn' } } } as const
+
+export function WidgetStage({ spec, scale, busy, onClick }: {
+  spec: WidgetSpec
+  scale: number
+  busy: boolean
+  onClick?: () => void
+}) {
+  // A new revision each time a request finishes, so the widget re-enters even if the spec looks the same
+  const [rev, setRev] = useState(0)
+  const wasBusy = useRef(busy)
+  useEffect(() => {
+    if (wasBusy.current && !busy) setRev((r) => r + 1)
+    wasBusy.current = busy
+  }, [busy])
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {busy ? (
+        <motion.div key="placeholder" {...PLACEHOLDER}>
+          <WidgetPlaceholder size={spec.size} scale={scale} />
+        </motion.div>
+      ) : (
+        <motion.div key={`widget-${rev}`} {...WIDGET_IN} {...WIDGET_OUT}>
+          <WidgetView spec={spec} scale={scale} onClick={onClick} />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/** Same footprint and corner radius as the widget: a soft grey tile with a light sweeping across it */
+function WidgetPlaceholder({ size, scale }: { size: WidgetSpec['size']; scale: number }) {
+  const { w, h } = WIDGET_SIZE[size]
+  return (
+    <div
+      aria-label="Updating widget"
+      style={{ width: w * scale, height: h * scale, borderRadius: 22 * scale }}
+      className="relative shrink-0 overflow-hidden bg-neutral-100 shadow-xl shadow-black/5"
+    >
+      <motion.div
+        aria-hidden
+        className="absolute inset-y-0 w-2/3 bg-gradient-to-r from-transparent via-white/80 to-transparent"
+        initial={{ x: '-100%' }}
+        animate={{ x: '250%' }}
+        transition={{ duration: 1.3, ease: 'easeInOut', repeat: Infinity }}
+      />
+    </div>
+  )
+}
