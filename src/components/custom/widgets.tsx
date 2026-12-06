@@ -2,24 +2,40 @@ import type { CSSProperties, ReactNode } from 'react'
 import { ArrowUpRight, CalendarClock, CreditCard, Fan, House, MessageCircle, Pencil, Phone, Play, Plus, Power, Settings, Sparkles, TrendingUp, Video, Wifi, Waves } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import photo from '@/assets/widgets/photo.jpg'
-import meetingAvatar from '@/assets/widgets/meeting-avatar.jpg'
 import meetingPhoto from '@/assets/widgets/meeting-photo.jpg'
 import coverMain from '@/assets/widgets/cover-main.jpg'
 import coverLeft from '@/assets/widgets/cover-left.jpg'
 import coverRight from '@/assets/widgets/cover-right.jpg'
-import avatar from '@/assets/widgets/avatar.jpg'
-import memojiSara from '@/assets/widgets/memoji-sara.jpg'
-import memojiDavid from '@/assets/widgets/memoji-david.jpg'
 import pod1 from '@/assets/widgets/pod-1.jpg'
 import pod2 from '@/assets/widgets/pod-2.jpg'
 import pod3 from '@/assets/widgets/pod-3.jpg'
-import hosts1 from '@/assets/widgets/hosts-1.jpg'
-import hosts2 from '@/assets/widgets/hosts-2.jpg'
-import hosts3 from '@/assets/widgets/hosts-3.jpg'
+import avW44 from '@/assets/widgets/av-women-44.jpg'
+import avM32 from '@/assets/widgets/av-men-32.jpg'
+import avW68 from '@/assets/widgets/av-women-68.jpg'
+import avM75 from '@/assets/widgets/av-men-75.jpg'
+import avW12 from '@/assets/widgets/av-women-12.jpg'
+import avM46 from '@/assets/widgets/av-men-46.jpg'
+import avW90 from '@/assets/widgets/av-women-90.jpg'
+import avM8 from '@/assets/widgets/av-men-8.jpg'
+import { widgetById } from '@/components/wigggle/registry'
+import { TooltipProvider } from '@/components/wigggle/ui/tooltip'
+
+/**
+ * Photos (2026-12-06): dog + restaurant from Unsplash (free licence), album / podcast covers from iTunes artwork,
+ * avatars from randomuser.me. Avatars are shuffled per page load.
+ */
+const mix = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5)
+const MEN = mix([avM32, avM75, avM46, avM8])
+const WOMEN = mix([avW44, avW68, avW12, avW90])
+const AVATARS = mix([...MEN, ...WOMEN])
+const avatar = MEN[0] // Zion
+const meetingAvatar = MEN[1] // Jack
+const memojiDavid = MEN[2]
+const memojiSara = WOMEN[0]
 
 /**
  * Daria's custom widgets (after her reference pictures, 2026-12-06), all built in code on the iOS widget grid.
- * Only real photos (people, covers, places) are images.
+ * Only real photos (dog, place, covers, avatars) are images.
  *
  * iOS rules used everywhere:
  * - sizes in points: small 170×170, medium 364×170; corner radius R = 22
@@ -88,7 +104,7 @@ function Weather() {
 function Photo() {
   return (
     <Surface>
-      <img src={photo} alt="" draggable={false} className="absolute inset-0 size-full scale-[1.04] object-cover object-[30%_50%]" />
+      <img src={photo} alt="" draggable={false} className="absolute inset-0 size-full scale-[1.04] object-cover" />
       <div className="absolute grid size-[30px] place-items-center rounded-full bg-[#E8603C] shadow-[0_0_0_3px_rgba(20,20,20,0.85)]" style={{ top: INSET + 2, left: INSET + 2 }}>
         <Pencil className="size-[14px] fill-neutral-900 text-neutral-900" strokeWidth={1.5} />
       </div>
@@ -111,7 +127,7 @@ function Music() {
         <Img src={coverRight} className="absolute top-[7px] right-[10px] h-[48px] w-[40px] rounded-[7px] opacity-80" />
         <Img src={coverMain} className="absolute top-0 left-1/2 h-[62px] w-[62px] -translate-x-1/2 rounded-[9px] shadow-[0_6px_14px_rgba(0,0,0,0.45)]" />
       </div>
-      <div className="mt-[8px] text-[12px] leading-[16px] font-semibold text-white/50">Drive - The Cars</div>
+      <div className="mt-[8px] text-[12px] leading-[16px] font-semibold text-white/50">Blinding Lights</div>
       <div className="mt-auto flex w-full items-center gap-[6px]">
         <div className="grid size-[36px] shrink-0 place-items-center rounded-full" style={{ background: LIME }}>
           <svg viewBox="0 0 24 24" className="size-[20px]" fill="none" stroke="#111" strokeLinecap="round">
@@ -153,7 +169,7 @@ function Meeting() {
         </div>
       </div>
       <div className="relative flex-1 overflow-hidden" style={{ margin: `10px ${m}px ${m}px`, borderRadius: CUSTOM_RADIUS - m }}>
-        <img src={meetingPhoto} alt="" draggable={false} className="absolute inset-0 size-full scale-[1.05] object-cover object-left-top" />
+        <img src={meetingPhoto} alt="" draggable={false} className="absolute inset-0 size-full scale-[1.05] object-cover object-[50%_35%]" />
         <div className="absolute inset-x-0 flex justify-center text-white" style={{ bottom: 8 }}>
           <div className="flex h-[24px] items-center gap-[5px] rounded-full px-[9px] text-[11px] font-semibold" style={PILL_GLASS}>
             <CalendarClock className="size-[12px]" />
@@ -220,9 +236,9 @@ function Balance() {
 
 function Queue() {
   const rows = [
-    { cover: pod1, hosts: hosts1, hw: 13, title: 'Jeff Sheldon: Standing Bets', show: 'Full Stack Whatever' },
-    { cover: pod2, hosts: hosts2, hw: 24, title: 'The Battle to Control the AI Race', show: 'The Daily' },
-    { cover: pod3, hosts: hosts3, hw: 33, title: 'Apple and OpenAI make a deal', show: 'The Vergecast' },
+    { cover: pod1, hosts: [AVATARS[4]], title: 'The Battle to Control the AI Race', show: 'The Daily' },
+    { cover: pod2, hosts: [AVATARS[5], AVATARS[6]], title: 'Apple and OpenAI Make a Deal', show: 'Hard Fork' },
+    { cover: pod3, hosts: [AVATARS[7], AVATARS[4], AVATARS[1]], title: 'How to Sleep Better Tonight', show: 'Huberman Lab' },
   ]
   return (
     <Surface className="flex gap-[14px] text-neutral-900" style={{ background: '#F7F7F7', padding: PAD }}>
@@ -238,7 +254,11 @@ function Queue() {
             <div className="min-w-0 flex-1">
               <div className="truncate text-[13px] leading-[16px] font-semibold">{r.title}</div>
               <div className="flex items-center gap-[4px]">
-                <img src={r.hosts} alt="" className="h-[12px] object-contain" style={{ width: r.hw }} />
+                <span className="flex shrink-0">
+                  {r.hosts.map((h, i) => (
+                    <img key={i} src={h} alt="" className="size-[13px] rounded-full object-cover ring-1 ring-[#F7F7F7]" style={{ marginLeft: i ? -4 : 0 }} />
+                  ))}
+                </span>
                 <span className="truncate text-[12px] leading-[15px] text-neutral-400">{r.show}</span>
               </div>
             </div>
@@ -372,6 +392,25 @@ function Calendar() {
   )
 }
 
+/** Calendar from wigggle-ui (md-calendar-02, Daria's library), stretched onto the iOS medium size */
+function WiggleCalendar() {
+  const w = widgetById('md-calendar-02')
+  if (!w) return null
+  const scale = CUSTOM_DIMS.M.h / 192
+  return (
+    <Surface className="bg-white text-neutral-900">
+      <div
+        className="absolute top-0 left-0 origin-top-left [&>*]:!size-full [&>*]:!rounded-none [&>*]:!border-0 [&>*]:!shadow-none"
+        style={{ width: CUSTOM_DIMS.M.w / scale, height: 192, transform: `scale(${scale})` }}
+      >
+        <TooltipProvider>
+          <w.Component />
+        </TooltipProvider>
+      </div>
+    </Surface>
+  )
+}
+
 export type CustomWidgetDef = { id: string; size: CustomSize; title: string; Component: () => ReactNode }
 
 /** All custom widgets. Add new ones here (square → 'S', horizontal → 'M'). */
@@ -386,6 +425,7 @@ export const CUSTOM_WIDGETS: CustomWidgetDef[] = [
   { id: 'thermostat', size: 'M', title: 'Thermostat', Component: Thermostat },
   { id: 'home', size: 'M', title: 'Home', Component: HomeStatus },
   { id: 'calendar', size: 'M', title: 'Calendar', Component: Calendar },
+  { id: 'month', size: 'M', title: 'Month', Component: WiggleCalendar },
 ]
 
 export const customById = (id: string) => CUSTOM_WIDGETS.find((w) => w.id === id)
