@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ArrowUpRight, CalendarClock, CreditCard, Fan, House, MessageCircle, Pencil, Phone, Play, Plus, Power, Settings, Sparkles, TrendingUp, Video, Wifi, Waves } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import photo from '@/assets/widgets/photo.jpg'
@@ -6,7 +6,7 @@ import meetingPhoto from '@/assets/widgets/meeting-photo.jpg'
 import coverMain from '@/assets/widgets/cover-main.jpg'
 import coverLeft from '@/assets/widgets/cover-left.jpg'
 import coverRight from '@/assets/widgets/cover-right.jpg'
-import sea from '@/assets/widgets/sea.jpg'
+import leaves from '@/assets/widgets/leaves.jpg'
 import pod1 from '@/assets/widgets/pod-1.jpg'
 import pod2 from '@/assets/widgets/pod-2.jpg'
 import pod3 from '@/assets/widgets/pod-3.jpg'
@@ -233,19 +233,13 @@ function Balance() {
   )
 }
 
-/** Glittering sea photo (Unsplash) with the live time: big, centred, semi-transparent */
-function SeaClock() {
-  const fmt = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-  const [time, setTime] = useState(fmt)
-  useEffect(() => {
-    const t = setInterval(() => setTime(fmt()), 10_000)
-    return () => clearInterval(t)
-  }, [])
+/** Daria's banana-leaves photo (centre crop) with a fixed time, big, centred and semi-transparent */
+function LeavesClock() {
   return (
     <Surface>
-      <img src={sea} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+      <img src={leaves} alt="" draggable={false} className="absolute inset-0 size-full object-cover object-center" />
       <div className="absolute inset-0 grid place-items-center text-[54px] leading-none font-bold tracking-[-0.045em] text-white/60 tabular-nums">
-        {time}
+        00:22
       </div>
     </Surface>
   )
@@ -440,7 +434,7 @@ export const CUSTOM_WIDGETS: CustomWidgetDef[] = [
   { id: 'meeting', size: 'S', title: 'Meeting', Component: Meeting },
   { id: 'contact', size: 'S', title: 'Contact', Component: Contact },
   { id: 'balance', size: 'S', title: 'Balance', Component: Balance },
-  { id: 'sea', size: 'S', title: 'Sea clock', Component: SeaClock },
+  { id: 'leaves', size: 'S', title: 'Clock', Component: LeavesClock },
   { id: 'queue', size: 'M', title: 'Podcasts', Component: Queue },
   { id: 'thermostat', size: 'M', title: 'Thermostat', Component: Thermostat },
   { id: 'home', size: 'M', title: 'Home', Component: HomeStatus },
