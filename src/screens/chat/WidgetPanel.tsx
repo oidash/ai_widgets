@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, Maximize2, Minimize2 } from 'lucide-react'
+import { Check, ChevronLeft, Maximize2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useApp } from '@/app/store'
 import { WIDGET_SIZE } from '@/components/widget/WidgetView'
@@ -124,9 +124,7 @@ export function WidgetPanel() {
             transition={{ duration: 0.3, ease: 'easeOut' }}
             onClick={() => setExpanded(false)}
           >
-            <GlassButton label="Collapse" onClick={() => setExpanded(false)} className="absolute top-[calc(var(--safe-top)+2px)] right-4">
-              <Minimize2 className="size-[18px]" strokeWidth={2} />
-            </GlassButton>
+            {/* No icon in the corner (Daria): tapping the backdrop returns to the chat */}
             <div className="no-scrollbar flex h-full flex-col items-center justify-center gap-6 overflow-y-auto px-5 py-[calc(var(--safe-top)+48px)]">
               <motion.div layoutId="widget-hero" transition={HERO} onClick={(e) => e.stopPropagation()}>
                 <WidgetStage spec={draft} scale={big} busy={busy} />

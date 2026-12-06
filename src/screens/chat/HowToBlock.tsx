@@ -1,30 +1,33 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { BotAvatar, type BotAvatarType } from 'bot-avatars'
 
 /**
- * Shown under the big widget after "Use widget".
- * iOS can't add widgets programmatically, so we explain 3 steps.
+ * Shown under the big widget after "Use widget". iOS can't add widgets programmatically, so we explain 3 steps.
+ * Look: libraries.dev "Bots" list card (Daria's ref), inverted for the light theme: a white rounded card with a
+ * hairline, a quiet small label on top, rows of a 3D bot avatar + title + muted subtitle.
  */
-const steps = [
-  'Touch and hold your Home Screen',
-  'Tap Edit, then Add Widget',
-  'Search “AI Widgets” and add it',
-  'Have more than one? Touch and hold it, then Edit Widget to pick this one',
+const steps: { bot: BotAvatarType; title: string; sub: string }[] = [
+  { bot: 'star', title: 'Touch and hold your Home Screen', sub: 'Until the apps start to jiggle' },
+  { bot: 'flower', title: 'Tap Edit, then Add Widget', sub: 'Top-left corner of the screen' },
+  { bot: 'ghost', title: 'Find “AI Widgets”', sub: 'Pick your widget and tap Add' },
 ]
 
 export function HowToBlock() {
   return (
-    <Card className="w-full shrink-0 gap-4 rounded-3xl border-0 bg-muted py-5 shadow-none animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <CardHeader className="px-5">
-        <CardTitle className="font-display text-[20px]">Add it to your Home Screen</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 px-5">
-        {steps.map((t, i) => (
-          <div key={t} className="flex items-center gap-3 text-[16px] leading-snug">
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-background text-sm font-semibold">{i + 1}</span>
-            {t}
-          </div>
+    <section className="w-full shrink-0 rounded-[28px] border border-black/[0.06] bg-white px-5 pt-4 pb-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_rgba(0,0,0,0.05)] animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <h3 className="mb-3 text-[15px] font-normal text-black/35">Add it to your Home Screen</h3>
+      <ol className="flex flex-col gap-4">
+        {steps.map((s) => (
+          <li key={s.title} className="flex items-center gap-4">
+            <div className="grid size-11 shrink-0 place-items-center">
+              <BotAvatar type={s.bot} size={44} />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[17px] leading-[22px] font-medium text-foreground">{s.title}</div>
+              <div className="text-[15px] leading-[20px] text-black/45">{s.sub}</div>
+            </div>
+          </li>
         ))}
-      </CardContent>
-    </Card>
+      </ol>
+    </section>
   )
 }

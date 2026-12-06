@@ -1,5 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { BorderBeam } from 'border-beam'
+import { ImageGeneration } from 'img-fx'
+import { AnimatePresence } from 'motion/react'
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform, useAnimationFrame, useReducedMotion, type MotionValue } from 'motion/react'
 
 /**
@@ -69,7 +71,7 @@ export function GlassPlaceholder({ width, height, radius, label, blinking = fals
   height: number
   radius: number
   label?: string
-  /** Generating: the card blinks (temporary, Daria will send the animation) */
+  /** Generating: img-fx image-generation effect over the card */
   blinking?: boolean
 }) {
   return (
@@ -79,7 +81,7 @@ export function GlassPlaceholder({ width, height, radius, label, blinking = fals
   )
 }
 
-/** Glass face of the card: frosted glass, holographic film, light reflection, debossed caption */
+/** Glass face of the card: frosted glass, light reflection, debossed caption; edge = Border beam; img-fx while generating */
 export function GlassFace({ rotateX, rotateY, radius, label = 'Your widget will appear here', blinking = false }: {
   rotateX: MotionValue<number>
   rotateY: MotionValue<number>
@@ -96,13 +98,9 @@ export function GlassFace({ rotateX, rotateY, radius, label = 'Your widget will 
     <BorderBeam size="md" theme="light" colorVariant="colorful" borderRadius={radius} className="absolute inset-0" style={{ position: 'absolute' }}>
     <motion.div
       aria-label={label}
-      animate={blinking ? { opacity: [1, 0.45, 1] } : { opacity: 1 }}
-      transition={blinking ? { duration: 1.1, ease: 'easeInOut', repeat: Infinity } : { duration: 0.3 }}
       style={{ borderRadius: radius }}
       className="absolute inset-0 overflow-hidden bg-white/40 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_0_0_1px_rgba(255,255,255,0.7),inset_0_-1px_0_rgba(0,0,0,0.04),0_18px_40px_-12px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.05)]"
     >
-      {/* Organic shimmer: soft wavy colour bands drifting across the glass (instead of the holographic film) */}
-      <OrganicShimmer />
       {/* Light reflection */}
       <motion.div aria-hidden className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{ backgroundImage: glare }} />
       {/* Occasional sweeping glint */}
@@ -117,16 +115,19 @@ export function GlassFace({ rotateX, rotateY, radius, label = 'Your widget will 
           {label}
         </span>
       </div>
+
+      {/* Generating: libraries.dev "Image" effect (npm img-fx, MIT) laid over the glass */}
+      <AnimatePresence>
+        {blinking && (
+          <motion.div key="gen" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+            <ImageGeneration preset="pixels-organic" theme="light" cardBg="rgba(255,255,255,0)" borderRadius={radius} style={{ width: '100%', height: '100%' }}>
+              <div style={{ width: '100%', height: '100%', borderRadius: radius }} />
+            </ImageGeneration>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
     </BorderBeam>
   )
 }
 
-/**
- * Organic shimmer (look after transitions.dev "Organic shimmer": wavy shimmer + edge glow; own implementation):
- * a soft pastel spectrum band, heavily blurred with rounded ends, drifts diagonally across the card while it
- * slowly swells and bends (keyframes in index.css), so it reads as a breathing wave rather than a straight bar.
- */
-function OrganicShimmer() {
-  return <div aria-hidden className="organic-shimmer pointer-events-none absolute -inset-y-10 left-0 w-[70%] rounded-[45%] opacity-[0.45] blur-[14px]" />
-}
