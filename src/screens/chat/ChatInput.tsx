@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { IconArrowUp, IconMicrophoneFilled, IconPhotoFilled, IconSparkle2Filled } from '@tabler/icons-react'
+import { IconArrowUp, IconMicrophoneFilled, IconPaperclip, IconSparkle2Filled } from '@tabler/icons-react'
 import { BorderBeam } from 'border-beam'
 import { PromptSuggestion } from '@/components/prompt-kit/prompt-suggestion'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group'
@@ -110,13 +110,13 @@ export const ChatInput = forwardRef<ChatInputHandle, {
               <InputGroupButton
                 size="icon-sm"
                 variant="ghost"
-                aria-label="Add photo"
+                aria-label="Attach"
                 disabled={disabled}
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => { area.current?.blur(); onPhoto?.() }}
                 className="size-8 rounded-full text-foreground/70 hover:bg-muted"
               >
-                <IconPhotoFilled className="size-[21px]" />
+                <IconPaperclip className="size-[21px]" stroke={2} />
               </InputGroupButton>
               <div className="flex items-center gap-1">
                 <InputGroupButton
