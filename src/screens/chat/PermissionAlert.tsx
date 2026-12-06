@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { permissionCopy } from '@/data/aiScript'
 import type { Permission } from '@/data/types'
-import { FramedPhotoIcon, GlobePinIcon } from '@/components/PermissionIcons'
 
 /**
  * iOS system permission alert (centred, frosted, blue text buttons), drawn inside the phone frame.
@@ -37,8 +36,6 @@ export function PermissionAlert({ ask, onAnswer }: { ask?: Permission; onAnswer:
             className="w-[270px] overflow-hidden rounded-[14px] bg-[#F2F2F2]/95 text-center backdrop-blur-2xl backdrop-saturate-150"
           >
             <div className="px-4 pt-[19px] pb-[18px]">
-              {ask === 'location' && <div className="mb-2.5 flex justify-center"><GlobePinIcon size={72} /></div>}
-              {ask === 'photos' && <div className="mb-3 flex justify-center"><FramedPhotoIcon size={68} /></div>}
               <div className="text-[17px] leading-[22px] font-semibold text-black">{copy.title}</div>
               <div className="mt-0.5 text-[13px] leading-[16px] text-black">{copy.text}</div>
             </div>
