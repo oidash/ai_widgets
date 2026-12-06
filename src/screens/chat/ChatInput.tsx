@@ -1,7 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowUp, Mic, Sparkles } from 'lucide-react'
-import { ImagesSquare } from '@phosphor-icons/react'
+import { IconArrowUp, IconMicrophoneFilled, IconPhotoFilled, IconSparkle2Filled } from '@tabler/icons-react'
 import { BorderBeam } from 'border-beam'
 import { PromptSuggestion } from '@/components/prompt-kit/prompt-suggestion'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group'
@@ -35,7 +34,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
   onFocusChange: (focused: boolean) => void
   onTextChange?: (text: string) => void
   placeholder: string
-  /** Photo button (Phosphor ImagesSquare until Daria sends an icon pack): starts the "add a photo" step (system photo-access alert) */
+  /** Photo button (Tabler filled icons, Daria's pack: tabler.io/icons): starts the "add a photo" step (system photo-access alert) */
   onPhoto?: () => void
 }>(function ChatInput({ suggestions, disabled, onSend, onFocusChange, onTextChange, placeholder, onPhoto }, ref) {
   const [text, setTextState] = useState('')
@@ -117,7 +116,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
                 onClick={() => { area.current?.blur(); onPhoto?.() }}
                 className="size-8 rounded-full text-foreground/70 hover:bg-muted"
               >
-                <ImagesSquare className="size-[21px]" />
+                <IconPhotoFilled className="size-[21px]" />
               </InputGroupButton>
               <div className="flex items-center gap-1">
                 <InputGroupButton
@@ -127,7 +126,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
                   onPointerDown={(e) => e.preventDefault()}
                   className="size-8 rounded-full text-foreground/70 hover:bg-muted"
                 >
-                  <Mic className="size-[19px]" strokeWidth={2} />
+                  <IconMicrophoneFilled className="size-[20px]" />
                 </InputGroupButton>
                 <InputGroupButton
                   size="icon-sm"
@@ -138,7 +137,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
                   onClick={() => submit(text)}
                   className={cn('size-8 rounded-full transition-opacity', !canSend && 'opacity-25')}
                 >
-                  <ArrowUp className="size-[18px]" strokeWidth={2.4} />
+                  <IconArrowUp className="size-[18px]" stroke={2.4} />
                 </InputGroupButton>
               </div>
             </InputGroupAddon>
@@ -153,7 +152,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
             style={{ borderRadius: 24 }}
             className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center gap-2 bg-[#171717] text-[18px] font-semibold text-white"
           >
-            <Sparkles className="size-5" />
+            <IconSparkle2Filled className="size-5" />
             Generate widget
           </motion.div>
         </motion.div>

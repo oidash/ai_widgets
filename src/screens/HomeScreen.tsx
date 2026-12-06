@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { IconSparkle2Filled } from '@tabler/icons-react'
 import { BotAvatar } from 'bot-avatars'
 import { useApp } from '@/app/store'
 import { examples, featured } from '@/data/templates'
@@ -110,7 +110,7 @@ export function HomeScreen() {
                 className="flex h-16 w-full items-center justify-center gap-2 text-[18px] font-semibold text-white"
                 onClick={() => dispatch({ type: 'openChat', mode: 'create', widget: selected })}
               >
-                <Sparkles className="size-5" />
+                <IconSparkle2Filled className="size-5" />
                 Generate widget
               </motion.button>
             </Fade>
