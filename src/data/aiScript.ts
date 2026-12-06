@@ -137,18 +137,25 @@ export const quoteReply = (s: WidgetSpec, quote: string): AiReply => {
 }
 
 /** Off-script input: point to the next step of the demo instead of a dead end */
+/** Off-script input (Daria): the demo plays along, praises the idea, then steers to the scripted chip.
+ *  The reply quotes the chip text exactly, so the person can tap it or type the same thing. */
+const PRAISE = ['Oh, love that idea!', 'Ooh, great plan!', 'Nice, that’s a cool idea!', 'Great idea, I like where this is going!']
+const nudge = (next: string): AiReply => ({
+  text: `${PRAISE[Math.floor(Math.random() * PRAISE.length)]} For this demo, let’s go with “${next}”. Tap it below or type it yourself.`,
+  suggestions: [next],
+})
+
 export const fallbackFor = (s: WidgetSpec): AiReply => {
+  const ready: AiReply = { text: 'Love it! Your widget is ready. Tap Use widget to add it.', suggestions: [] }
   if (s.kind === 'quote') {
     const next = [...(s.options.photo ? [] : [QSTEP.photo]), ...(s.options.text ? [] : [QSTEP.own])]
-    return next.length
-      ? { text: 'I can change the photo or the quote. Tap a suggestion below.', suggestions: next }
-      : { text: 'Your widget is ready. Tap Use widget to add it.', suggestions: [] }
+    return next.length ? { ...nudge(next[0]), suggestions: next } : ready
   }
-  if (s.kind !== 'weather') return { text: 'Let’s start with the weather. Tap the suggestion below.', suggestions: [STEP.weather] }
-  if (!s.options.photo) return { text: 'Next, let’s make it personal with a photo of your dog.', suggestions: [STEP.photo] }
-  if (s.options.layout !== 'modern') return { text: 'Want to see it in a more modern layout?', suggestions: [STEP.layout] }
-  if (!s.options.bright) return { text: 'One more touch: let’s make the text brighter.', suggestions: [STEP.bright] }
-  return { text: 'Your widget is ready. Tap Use widget to add it.', suggestions: [] }
+  if (s.kind !== 'weather') return nudge(STEP.weather)
+  if (!s.options.photo) return nudge(STEP.photo)
+  if (s.options.layout !== 'modern') return nudge(STEP.layout)
+  if (!s.options.bright) return nudge(STEP.bright)
+  return ready
 }
 
 /** Suggestions before the first message */
