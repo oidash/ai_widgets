@@ -1,7 +1,7 @@
 # AI Widgets — prototype
 
 Interactive prototype of an iPhone AI widget editor.
-Vite + React + TypeScript + Tailwind v4 + **shadcn/ui** + **AI Elements** (Suggestion, Conversation).
+Vite + React + TypeScript + Tailwind v4 + Geist font + **shadcn/ui** + **AI Elements** (Suggestion, Conversation).
 Mock data, scripted "AI".
 
 ```bash
@@ -14,7 +14,7 @@ On desktop the app is drawn inside an iPhone frame (390×844). On a real phone (
 
 ## Flow
 
-1. **Home** — title + subtitle, carousel of featured widgets (first one preselected), "или выберите пример", grid of other examples. One sticky CTA **Generate widget** → chat with the selected widget. A grid card → chat with that card.
+1. **Home** — everything centred. Title + subtitle, 3D ring carousel of 5 cards (`components/Carousel3D.tsx`, drag to spin, front card = selected), CTA **Generate widget** over a white blur at the bottom; the "Готовые виджеты" grid peeks out from under the blur and scrolls up. A grid card → chat with that card.
 2. **Chat** — widget panel on top with "Развернуть"; conversation; Suggestions + input at the bottom.
    - Tap "Развернуть" / the widget / drag the grabber down → the panel opens like a sheet, the widget scales up, **Использовать** appears.
    - **Использовать** → how-to block (3 steps to add the widget to the Home Screen) appears below.

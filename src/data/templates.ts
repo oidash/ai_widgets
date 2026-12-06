@@ -2,7 +2,7 @@ import type { WidgetSpec } from './types'
 
 /**
  * Mock content for Home. Placeholders for now; later threads fill real visuals.
- * `featured` = horizontal carousel (one is preselected), `examples` = grid below.
+ * `featured` = 3D carousel, exactly 5 cards (front one is selected), `examples` = grid below.
  */
 export const featured: WidgetSpec[] = [
   { id: 'f-weather', kind: 'weather', title: 'Погода', size: 'S',
@@ -13,6 +13,8 @@ export const featured: WidgetSpec[] = [
     background: 'linear-gradient(180deg,#34c759,#30b0c7)', options: { steps: 6840 } },
   { id: 'f-photo', kind: 'photo', title: 'Фото дня', size: 'S',
     background: 'linear-gradient(180deg,#af52de,#ff7eb3)', options: {} },
+  { id: 'f-quote', kind: 'quote', title: 'Цитата', size: 'S',
+    background: 'linear-gradient(180deg,#1c1c1e,#48484a)', options: {} },
 ]
 
 export const examples: WidgetSpec[] = [

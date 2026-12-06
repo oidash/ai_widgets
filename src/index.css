@@ -1,3 +1,4 @@
+@import "@fontsource-variable/geist";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -26,7 +27,7 @@
   --ring: oklch(0.708 0 0);
 
   /* App-specific */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --safe-top: 54px;     /* status bar + Dynamic Island */
   --safe-bottom: 34px;  /* home indicator */
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);

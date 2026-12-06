@@ -1,67 +1,74 @@
 import { Sparkles } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { examples, featured } from '@/data/templates'
-import { WidgetView } from '@/components/widget/WidgetView'
+import { Carousel3D } from '@/components/Carousel3D'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /**
- * Screen 1. Title + subtitle → carousel of featured widgets (one preselected)
- * → "или" → grid of other examples. One sticky CTA "Generate widget" at the bottom.
- * CTA opens the chat with the selected widget; a grid card opens the chat with that card.
+ * Screen 1. Everything centred: title + subtitle → 3D carousel of 5 cards (front = selected)
+ * → CTA "Generate widget". The gallery grid sits below and peeks out from under the white
+ * blur at the bottom; scrolling up reveals it. Cards are placeholders, widgets come later.
  */
 export function HomeScreen() {
   const { state, dispatch } = useApp()
-  const selected = featured.find((w) => w.id === state.selectedId) ?? featured[0]
+  const index = Math.max(0, featured.findIndex((w) => w.id === state.selectedId))
+  const selected = featured[index]
 
   return (
-    <div className="absolute inset-0 flex flex-col pt-safe-top">
-      <div className="no-scrollbar flex-1 overflow-y-auto pb-32">
-        <header className="px-5 pt-4 pb-5">
-          <h1 className="text-[34px] leading-tight font-bold tracking-tight">AI виджеты</h1>
-          <p className="mt-1 text-[17px] text-muted-foreground">Опишите словами, мы соберём виджет</p>
-        </header>
+    <div className="absolute inset-0">
+      <div className="no-scrollbar h-full overflow-y-auto pt-safe-top text-center">
+        {/* First view: header + carousel, fills the screen minus the peeking gallery */}
+        <div className="flex min-h-[calc(844px-var(--safe-top)-190px)] flex-col items-center justify-center gap-8 px-6 max-[500px]:min-h-[calc(100dvh-190px)]">
+          <header>
+            <h1 className="text-[34px] leading-tight font-semibold tracking-tight">AI виджеты</h1>
+            <p className="mt-2 text-[17px] text-muted-foreground">Опишите словами, мы соберём виджет</p>
+          </header>
 
-        {/* Featured carousel, snap per card */}
-        <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pt-1 pb-4">
-          {featured.map((w) => (
-            <button
-              key={w.id}
-              onClick={() => dispatch({ type: 'select', id: w.id })}
-              className={cn(
-                'shrink-0 snap-start rounded-[26px] p-1 ring-2 ring-transparent transition',
-                w.id === selected.id && 'ring-foreground',
-              )}
-              aria-pressed={w.id === selected.id}
-            >
-              <WidgetView spec={w} />
-            </button>
-          ))}
+          <Carousel3D
+            className="w-full"
+            items={featured}
+            index={index}
+            onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
+            renderItem={(w, _i, active) => (
+              <div
+                className={cn(
+                  'flex size-full flex-col items-center justify-center rounded-[28px] text-[15px] font-semibold text-white shadow-xl',
+                  'transition-[box-shadow] duration-500',
+                  active && 'shadow-2xl',
+                )}
+                style={{ background: w.background }}
+              >
+                {w.title}
+              </div>
+            )}
+          />
         </div>
 
-        <div className="flex items-center gap-3 px-5 py-4 text-sm text-muted-foreground">
-          <div className="h-px flex-1 bg-border" />
-          или выберите пример
-          <div className="h-px flex-1 bg-border" />
-        </div>
-
-        {/* Other examples grid (placeholders) */}
-        <div className="grid grid-cols-2 gap-4 px-5">
-          {examples.map((w) => (
-            <button
-              key={w.id}
-              onClick={() => dispatch({ type: 'openChat', widget: w })}
-              className="flex aspect-square flex-col justify-end rounded-[22px] p-4 text-left text-[15px] font-semibold text-white shadow-sm active:opacity-90"
-              style={{ background: w.background }}
-            >
-              {w.title}
-            </button>
-          ))}
-        </div>
+        {/* Gallery grid, peeks out under the blur */}
+        <section className="px-5 pt-4 pb-40">
+          <h2 className="pb-4 text-[15px] font-medium text-muted-foreground">Готовые виджеты</h2>
+          <div className="grid grid-cols-2 gap-4">
+            {examples.map((w) => (
+              <button
+                key={w.id}
+                onClick={() => dispatch({ type: 'openChat', widget: w })}
+                className="flex aspect-square items-center justify-center rounded-[22px] p-4 text-center text-[15px] font-semibold text-white shadow-sm active:opacity-90"
+                style={{ background: w.background }}
+              >
+                {w.title}
+              </button>
+            ))}
+          </div>
+        </section>
       </div>
 
-      {/* Sticky CTA */}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/90 to-transparent px-5 pt-8 pb-[calc(var(--safe-bottom)+8px)]">
+      {/* Top blur so scrolled content doesn't clash with the status bar */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[var(--safe-top)] bg-background/80 backdrop-blur-md" />
+
+      {/* White blur + CTA over the bottom of the scroll */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[150px] bg-gradient-to-t from-background via-background/85 to-background/0 backdrop-blur-md [mask-image:linear-gradient(to_top,black_55%,transparent)]" />
+      <div className="absolute inset-x-0 bottom-0 px-5 pb-[calc(var(--safe-bottom)+8px)]">
         <Button size="lg" className="h-[52px] w-full rounded-2xl text-[17px]" onClick={() => dispatch({ type: 'openChat', widget: selected })}>
           <Sparkles className="size-5" />
           Generate widget
