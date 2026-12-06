@@ -8,7 +8,7 @@ import { HowToBlock } from './HowToBlock'
 import { cn } from '@/lib/utils'
 
 /** Height of the widget area at the top; the thread scrolls up under its blur */
-export const PANEL_COLLAPSED = 231
+export const PANEL_COLLAPSED = 256
 
 /** Widget fits these boxes; expanded = scale up only */
 const fit = (size: keyof typeof WIDGET_SIZE, maxW: number, maxH: number, maxScale: number) =>
@@ -39,7 +39,8 @@ export function GlassButton({ label, onClick, children, className }: {
 
 /**
  * Top of the chat screen. No sheet: the widget floats over the Home-style progressive blur and the thread
- * scrolls up under it. A glass Expand button at the widget's bottom-right opens the full-screen preview:
+ * scrolls up under it. Header: Back left, glass Expand right. Under the widget a small white "Use widget";
+ * Expand, the widget or that button open the full-screen preview (the small button morphs into the big one):
  * widget centred, "Use widget" under it, on translucent white with the blur behind. "Use widget" adds the
  * how-to block. Tapping the backdrop or the collapse button returns to the chat.
  */
@@ -61,27 +62,40 @@ export function WidgetPanel() {
         <ProgressiveBlur side="top" height={PANEL_COLLAPSED + 24} />
         <div aria-hidden className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-muted via-muted/60 to-transparent" style={{ height: PANEL_COLLAPSED * 0.75 }} />
 
-        <nav className="pointer-events-auto absolute top-safe-top left-2 z-30 flex h-11 items-center">
+        <nav className="pointer-events-none absolute inset-x-0 top-safe-top z-30 flex h-11 items-center justify-between px-2">
           <button
             aria-label="Back"
             onClick={() => dispatch({ type: 'goHome' })}
-            className="grid size-10 place-items-center rounded-full bg-black/5 text-foreground transition-transform active:scale-90"
+            className="pointer-events-auto grid size-10 place-items-center rounded-full bg-black/5 text-foreground transition-transform active:scale-90"
           >
             <ChevronLeft className="size-[22px] -translate-x-px" strokeWidth={2.2} />
           </button>
+          {!expanded && (
+            <GlassButton label="Expand" onClick={() => setExpanded(true)} className="pointer-events-auto animate-in fade-in zoom-in-75 duration-300">
+              <Maximize2 className="size-[18px]" strokeWidth={2} />
+            </GlassButton>
+          )}
         </nav>
 
         <div className="absolute inset-x-0 z-30 flex justify-center" style={{ top: 'calc(var(--safe-top) + 4px)' }}>
-          <div className="pointer-events-auto relative">
+          <div className="pointer-events-auto flex flex-col items-center gap-3">
             {!expanded && (
               <motion.div layoutId="widget-hero" transition={HERO}>
                 <WidgetStage spec={draft} scale={small} busy={busy} onClick={() => setExpanded(true)} />
               </motion.div>
             )}
+            {/* Small white "Use widget": the same button grows into the big black one in the preview */}
             {!expanded && (
-              <GlassButton label="Expand" onClick={() => setExpanded(true)} className="absolute bottom-0 left-[calc(100%+12px)] animate-in fade-in zoom-in-75 duration-300">
-                <Maximize2 className="size-[18px]" strokeWidth={2} />
-              </GlassButton>
+              <motion.button
+                layoutId="use-widget"
+                transition={HERO}
+                onClick={() => setExpanded(true)}
+                whileTap={{ scale: 0.95 }}
+                style={{ borderRadius: 999, backgroundColor: '#ffffff', color: '#171717' }}
+                className="flex h-9 items-center px-4 text-[15px] font-semibold shadow-[0_4px_14px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.03)]"
+              >
+                <motion.span layout="position">Use widget</motion.span>
+              </motion.button>
             )}
           </div>
         </div>
@@ -107,14 +121,14 @@ export function WidgetPanel() {
                 <WidgetStage spec={draft} scale={big} busy={busy} />
               </motion.div>
               <motion.button
+                layoutId="use-widget"
+                transition={HERO}
                 onClick={(e) => { e.stopPropagation(); dispatch({ type: 'use' }) }}
                 whileTap={{ scale: 0.97 }}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0, transition: { delay: 0.12, ...HERO } }}
-                style={{ borderRadius: 999, backgroundColor: '#171717' }}
-                className="flex h-16 w-full shrink-0 items-center justify-center gap-2 text-[18px] font-semibold text-white"
+                style={{ borderRadius: 999, backgroundColor: '#171717', color: '#ffffff' }}
+                className="flex h-16 w-full shrink-0 items-center justify-center text-[18px] font-semibold"
               >
-                Use widget
+                <motion.span layout="position">Use widget</motion.span>
               </motion.button>
               {used && <div className="w-full" onClick={(e) => e.stopPropagation()}><HowToBlock /></div>}
             </div>
