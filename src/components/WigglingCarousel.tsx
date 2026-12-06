@@ -86,7 +86,7 @@ function WiggleCard({ centre, x, cardWidth, falloff, cardHeight, onTap, children
   const opacity = useTransform(distance, [-w, -w * 0.2, 0, w * 0.2, w], [0, 0.8, 1, 0.8, 0])
   const filter = useMotionTemplate`blur(${blur}px)`
   return (
-    <motion.div style={{ opacity, rotate, filter, minWidth: cardWidth, height: cardHeight }} onTap={onTap} className="relative shrink-0">
+    <motion.div style={{ opacity, rotate, filter, minWidth: cardWidth, height: cardHeight }} onTap={onTap} className="relative flex shrink-0 items-center justify-center">
       {children}
     </motion.div>
   )

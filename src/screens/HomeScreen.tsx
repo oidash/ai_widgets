@@ -25,6 +25,10 @@ import { useEffect, useState } from 'react'
 const CAROUSEL: 'wiggle' | '3d' = 'wiggle'
 
 /** Gallery: screen 390 − 2×20 padding; 2 columns with 16px gap */
+/** Carousel cards (Daria 2026-12-06): squares 1.5× (170 → 255pt); horizontal ones can't grow 1.5× on a 390pt
+ *  screen, so they take the widest that fits (364pt, same as before) */
+const CARD = { S: 255, M: 364 } as const
+
 const GALLERY_W = 350
 const GALLERY_GAP = 16
 
@@ -52,8 +56,8 @@ export function HomeScreen() {
     <div className="relative h-full">
       <div className="no-scrollbar h-full overflow-y-auto pt-safe-top text-center">
         {/* First view (fixed layout tuned by Daria): title 171px from screen top, cards 317px, 'or' line 585px + CTA 615px fixed, gallery heading ~760px */}
-        <div className="flex h-[690px] flex-col items-center gap-[2px] pt-[117px]">
-          <header className="mb-[29px] px-6">
+        <div className="flex h-[746px] flex-col items-center gap-[2px] pt-[117px]">
+          <header className="px-6">
             <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight"><RiseText text={TITLE} /></h1>
           </header>
 
@@ -63,8 +67,10 @@ export function HomeScreen() {
                 items={featured}
                 index={index}
                 onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
-                widthOf={(w) => CUSTOM_DIMS[w.size as 'S' | 'M'].w}
-                renderItem={(w) => <CustomTile id={w.customId!} fit={{ w: 364, h: 170 }} />}
+                cardWidth={CARD.S}
+                cardHeight={CARD.S}
+                widthOf={(w) => (w.size === 'S' ? CARD.S : CARD.M)}
+                renderItem={(w) => <CustomTile id={w.customId!} fit={{ w: CARD.M, h: CARD.S }} />}
               />
             ) : (
               <Carousel3D
