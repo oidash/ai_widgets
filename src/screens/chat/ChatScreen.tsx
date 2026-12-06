@@ -9,7 +9,7 @@ import { BotMessage, UserMessage } from '@/components/chat/Message'
 import { IOSKeyboard, KEYBOARD_HEIGHT, KEYBOARD_SPRING } from '@/components/IOSKeyboard'
 import { WidgetPanel, panelHeight } from './WidgetPanel'
 import { ChatInput, type ChatInputHandle } from './ChatInput'
-import { PermissionAlert } from './PermissionAlert'
+import { PermissionDrawer } from './PermissionDrawer'
 
 /**
  * Screen 2. Widget panel on top (expands like a sheet), the thread below it anchored to the bottom,
@@ -106,7 +106,7 @@ export function ChatScreen() {
         onBackspace={() => input.current?.backspace()}
         onReturn={() => input.current?.submit()}
       />
-      <PermissionAlert ask={state.permissionAsk?.permission} onAnswer={answerPermission} />
+      <PermissionDrawer ask={state.permissionAsk?.permission} onAnswer={answerPermission} />
     </div>
   )
 }

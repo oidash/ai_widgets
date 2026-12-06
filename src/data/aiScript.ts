@@ -87,7 +87,7 @@ export const findRule = (input: string) => rules.find((r) => r.test.test(input))
 
 export const permissionCopy: Record<Permission, { title: string; text: string }> = {
   location: { title: 'Allow location access?', text: 'So the widget shows the weather where you are.' },
-  photos: { title: '“AI Widgets” Would Like to Access Your Photos', text: 'So you can put your own photos on your widgets.' },
+  photos: { title: 'Allow photo access?', text: 'You pick one photo, the rest stay private.' },
   calendar: { title: 'Allow calendar access?', text: 'The widget will show your next events.' },
   health: { title: 'Allow Health access?', text: 'The widget will show today’s steps.' },
 }
