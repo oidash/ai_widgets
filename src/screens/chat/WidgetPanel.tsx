@@ -141,7 +141,7 @@ export function WidgetPanel() {
                         className="grid place-items-center">
                         <Check className="size-[22px]" strokeWidth={2.6} />
                       </motion.span>
-                      Saved to AI Widgets
+                      Saved to your widgets
                     </motion.span>
                   ) : (
                     <motion.span key="use" layout="position" exit={{ opacity: 0, scale: 0.9 }}>Use widget</motion.span>
