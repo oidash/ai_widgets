@@ -3,11 +3,12 @@ import { useApp } from '@/app/store'
 import { examples, featured } from '@/data/templates'
 import { Carousel3D } from '@/components/Carousel3D'
 import { Button } from '@/components/ui/button'
+import { CarouselDots } from '@/components/ui/carousel-dots'
 import { cn } from '@/lib/utils'
 
 /**
  * Screen 1. Everything centred: title + subtitle → 3D carousel of 5 cards (front = selected)
- * → CTA "Generate widget". The gallery grid sits below and peeks out from under the white
+ * → pagination dots → CTA "Generate widget". The gallery grid sits below and peeks out from under the white
  * blur at the bottom; scrolling up reveals it. Cards are placeholders, widgets come later.
  */
 export function HomeScreen() {
@@ -20,9 +21,9 @@ export function HomeScreen() {
       <div className="no-scrollbar h-full overflow-y-auto pt-safe-top text-center">
         {/* First view (fixed layout tuned by Daria): title at 181px from screen top, cards at 357px, gallery peeks at ~670px */}
         <div className="flex h-[600px] flex-col items-center gap-[2px] pt-[127px]">
-          <header className="px-6">
+          <header className="mb-[25.5px] px-6">
             <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight">Make a widget that’s fully yours</h1>
-            <p className="mt-2 text-[17px] text-muted-foreground">Choose a suggestion or describe your own idea from scratch</p>
+            <p className="mt-2 text-[17px] text-muted-foreground">Pick an idea or describe your own</p>
           </header>
 
           <Carousel3D
@@ -42,6 +43,19 @@ export function HomeScreen() {
               </div>
             )}
           />
+
+          <CarouselDots
+            count={featured.length}
+            index={index}
+            onSelect={(i) => dispatch({ type: 'select', id: featured[i].id })}
+          />
+
+          <div className="w-full px-5 pt-5">
+            <Button size="lg" className="h-[52px] w-full rounded-2xl text-[17px]" onClick={() => dispatch({ type: 'openChat', widget: selected })}>
+              <Sparkles className="size-5" />
+              Generate widget
+            </Button>
+          </div>
         </div>
 
         {/* Gallery grid, peeks out under the blur */}
@@ -65,14 +79,8 @@ export function HomeScreen() {
       {/* Top blur so scrolled content doesn't clash with the status bar */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[var(--safe-top)] bg-background/80 backdrop-blur-md" />
 
-      {/* White blur + CTA over the bottom of the scroll */}
+      {/* White blur over the bottom of the scroll; the gallery peeks out under it */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[150px] bg-gradient-to-t from-background via-background/85 to-background/0 backdrop-blur-md [mask-image:linear-gradient(to_top,black_55%,transparent)]" />
-      <div className="absolute inset-x-0 bottom-0 px-5 pb-[calc(var(--safe-bottom)+8px)]">
-        <Button size="lg" className="h-[52px] w-full rounded-2xl text-[17px]" onClick={() => dispatch({ type: 'openChat', widget: selected })}>
-          <Sparkles className="size-5" />
-          Generate widget
-        </Button>
-      </div>
     </div>
   )
 }

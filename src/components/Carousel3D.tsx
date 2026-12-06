@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
@@ -64,6 +64,14 @@ export function Carousel3D<T>({ items, renderItem, index, onChange, cardWidth = 
   const front = wrap(Math.round(pos))
   const half = n / 2
 
+  // Index changed from outside (e.g. pagination dots): spin the shortest way to it
+  useEffect(() => {
+    if (drag.current || index === front) return
+    let delta = wrap(index - front)
+    if (delta > half) delta -= n
+    setPos(Math.round(pos) + delta)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index])
   return (
     <div
       className={cn('relative w-full touch-pan-y overflow-hidden select-none', dragging ? 'cursor-grabbing' : 'cursor-grab', className)}
