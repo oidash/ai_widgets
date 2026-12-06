@@ -233,7 +233,7 @@ function Balance() {
   )
 }
 
-/** Sea photo (Unsplash) with the live time in big digits on the sky */
+/** Glittering sea photo (Unsplash) with the live time: big, centred, semi-transparent */
 function SeaClock() {
   const fmt = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
   const [time, setTime] = useState(fmt)
@@ -244,10 +244,7 @@ function SeaClock() {
   return (
     <Surface>
       <img src={sea} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
-      <div
-        className="absolute inset-x-0 text-center text-[54px] leading-none font-semibold tracking-[-0.03em] tabular-nums [text-shadow:0_2px_12px_rgba(0,60,100,0.25)]"
-        style={{ top: PAD + 2 }}
-      >
+      <div className="absolute inset-0 grid place-items-center text-[54px] leading-none font-bold tracking-[-0.045em] text-white/60 tabular-nums">
         {time}
       </div>
     </Surface>
