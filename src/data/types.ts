@@ -12,6 +12,8 @@ export interface WidgetSpec {
   options: Record<string, unknown>
   /** If set, render this wigggle-ui widget (see components/wigggle/registry) instead of the placeholder */
   wiggleId?: string
+  /** If set, render this custom widget (see components/custom/widgets) — takes priority over wiggleId */
+  customId?: string
 }
 
 /** System permissions the scripted AI can ask for (shown in a bottom drawer). */

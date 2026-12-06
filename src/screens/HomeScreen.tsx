@@ -7,7 +7,8 @@ import { motion } from 'motion/react'
 import { MORPH, PROMPT_LAYOUT_ID } from '@/screens/chat/ChatInput'
 import { CarouselDots } from '@/components/ui/carousel-dots'
 import { ProgressiveBlur } from '@/components/ProgressiveBlur'
-import { WiggleTile } from '@/components/wigggle/WiggleTile'
+import { CustomTile } from '@/components/custom/CustomTile'
+import { CUSTOM_DIMS } from '@/components/custom/widgets'
 import { Fade, RiseText, RISE_DURATION, riseEnd } from '@/components/Rise'
 import { Masonry } from '@/components/ui/masonry'
 import { useEffect, useState } from 'react'
@@ -62,14 +63,15 @@ export function HomeScreen() {
                 items={featured}
                 index={index}
                 onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
-                renderItem={(w) => <WiggleTile id={w.wiggleId!} width={170} />}
+                widthOf={(w) => CUSTOM_DIMS[w.size as 'S' | 'M'].w}
+                renderItem={(w) => <CustomTile id={w.customId!} fit={{ w: 364, h: 170 }} />}
               />
             ) : (
               <Carousel3D
                 items={featured}
                 index={index}
                 onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
-                renderItem={(w) => <WiggleTile id={w.wiggleId!} width={170} />}
+                renderItem={(w) => <CustomTile id={w.customId!} fit={{ w: 170, h: 170 }} />}
               />
             )}
           </Fade>
@@ -113,7 +115,7 @@ export function HomeScreen() {
               items={examples.map((w) => {
                 const wide = w.size !== 'S'
                 const colW = (GALLERY_W - GALLERY_GAP) / 2
-                const height = w.size === 'S' ? colW : w.size === 'M' ? GALLERY_W / 2 : GALLERY_W
+                const height = w.size === 'S' ? colW : (GALLERY_W * CUSTOM_DIMS.M.h) / CUSTOM_DIMS.M.w
                 return {
                   key: w.id,
                   span: wide ? 'all' : 1,
@@ -123,7 +125,7 @@ export function HomeScreen() {
                       onClick={() => dispatch({ type: 'openChat', mode: 'edit', widget: w })}
                       className="block transition-transform active:scale-[0.97]"
                     >
-                      <WiggleTile id={w.wiggleId!} width={wide ? GALLERY_W : colW} />
+                      <CustomTile id={w.customId!} width={wide ? GALLERY_W : colW} />
                     </button>
                   ),
                 }

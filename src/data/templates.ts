@@ -1,23 +1,32 @@
 import type { WidgetSpec } from './types'
-import { shuffledWidgets, type WiggleSize } from '@/components/wigggle/registry'
+import { CUSTOM_WIDGETS, type CustomWidgetDef } from '@/components/custom/widgets'
 
-/** Home content. Real widgets from wigggle-ui (MIT), shuffled per load. */
-const KIND: Record<string, WidgetSpec['kind']> = { calendar: 'calendar', clock: 'blank', dashboard: 'steps', media: 'photo', productivity: 'blank', sale: 'blank', stock: 'blank' }
-const TITLE: Record<string, string> = { calendar: 'Calendar', clock: 'Clock', dashboard: 'Activity', media: 'Media', productivity: 'Productivity', sale: 'Shopping', stock: 'Stocks' }
-
-const IOS_SIZE = { sm: 'S', md: 'M', lg: 'L' } as const
-
-const fromWiggle = (wid: string, size: WiggleSize): WidgetSpec => {
-  const cat = wid.replace(/^(md|lg)-/, '').replace(/-\d+$/, '')
-  return { id: `wg-${wid}`, wiggleId: wid, kind: KIND[cat] ?? 'blank', title: TITLE[cat] ?? 'Widget', size: IOS_SIZE[size], background: '#ffffff', options: {} }
+/**
+ * Home content: Daria's custom widgets (components/custom/widgets.tsx), new random pick on every page load.
+ * Carousel = 5 of them, always 2 horizontal + 3 square, alternating (square, wide, square, wide, square) so
+ * squares and horizontals always sit together; the rest go to the gallery. The old wigggle-ui widgets are
+ * still in components/wigggle if ever needed.
+ */
+const shuffle = <T,>(a: T[]) => {
+  const r = [...a]
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[r[i], r[j]] = [r[j], r[i]]
+  }
+  return r
 }
 
-/** wigggle-ui widgets in random order (new order on every page load): 5 small ones → carousel, all the rest
- *  (small, wide, large) → masonry gallery */
-const shuffled = shuffledWidgets.map((w) => fromWiggle(w.id, w.size))
-const firstSmall = shuffled.filter((w) => w.size === 'S').slice(0, 5)
-export const featured: WidgetSpec[] = firstSmall
-export const examples: WidgetSpec[] = shuffled.filter((w) => !firstSmall.includes(w))
+const fromCustom = (w: CustomWidgetDef): WidgetSpec => ({
+  id: `cw-${w.id}`, customId: w.id, kind: 'blank', title: w.title, size: w.size, background: '#ffffff', options: {},
+})
+
+const squares = shuffle(CUSTOM_WIDGETS.filter((w) => w.size === 'S'))
+const wides = shuffle(CUSTOM_WIDGETS.filter((w) => w.size === 'M'))
+const carousel = [squares[0], wides[0], squares[1], wides[1], squares[2]]
+export const featured: WidgetSpec[] = carousel.map(fromCustom)
+export const examples: WidgetSpec[] = shuffle(CUSTOM_WIDGETS.filter((w) => !carousel.includes(w))).map(fromCustom)
+/** Carousel starts on the middle card, so a horizontal widget sits on each side of it */
+export const FEATURED_START = 2
 
 export const allTemplates = [...featured, ...examples]
 

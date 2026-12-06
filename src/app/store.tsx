@@ -1,6 +1,6 @@
 import { createContext, useContext, useReducer, type ReactNode } from 'react'
 import type { ChatMessage, Permission, WidgetSpec } from '@/data/types'
-import { featured, newWidget } from '@/data/templates'
+import { featured, newWidget, FEATURED_START } from '@/data/templates'
 import { starterSuggestions } from '@/data/aiScript'
 
 /**
@@ -47,7 +47,7 @@ export type Action =
 
 const initial: AppState = {
   screen: 'home',
-  selectedId: featured[0].id,
+  selectedId: featured[FEATURED_START].id,
   chatMode: 'create',
   draft: newWidget(),
   messages: [],
@@ -89,7 +89,7 @@ function reducer(s: AppState, a: Action): AppState {
       return { ...s, screen: 'home', permissionAsk: undefined }
     case 'updateDraft':
       // A new kind (e.g. clock → weather) drops the ready-made wigggle tile so the change is visible
-      return { ...s, draft: { ...s.draft, ...a.patch, ...(a.patch.kind && a.patch.kind !== s.draft.kind ? { wiggleId: undefined } : {}) } }
+      return { ...s, draft: { ...s.draft, ...a.patch, ...(a.patch.kind && a.patch.kind !== s.draft.kind ? { wiggleId: undefined, customId: undefined } : {}) } }
     case 'addMessage':
       return { ...s, messages: [...s.messages, a.message] }
     case 'setSuggestions':
