@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { useApp } from './store'
 import { fallbackFor, findRule, quoteReply, type AiReply } from '@/data/aiScript'
 
-const GENERATION_MS = 2600 // long enough to see the img-fx generating effect on the card
+const GENERATION_MS = 1400
 const id = () => `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
 
 /**

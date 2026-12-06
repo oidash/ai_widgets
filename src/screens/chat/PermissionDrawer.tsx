@@ -18,8 +18,9 @@ export function PermissionDrawer({ ask, onAnswer }: { ask?: Permission; onAnswer
   const copy = ask ? permissionCopy[ask] : undefined
   return (
     <Drawer open={!!ask} onOpenChange={(open) => { if (!open && ask) onAnswer(false) }} container={container}>
-      {/* Floating sheet: 8pt from the sides and the bottom, corners concentric with the screen */}
-      <DrawerContent className="!inset-x-2 !bottom-2 !rounded-[44px] !border-0 shadow-[0_10px_40px_rgba(0,0,0,0.18)]">
+      {/* Floating sheet: 8pt from the sides and the bottom, corners concentric with the screen; z above the
+          phone frame's home indicator (z-100) so the indicator doesn't show over it (Daria) */}
+      <DrawerContent className="!z-[110] !inset-x-2 !bottom-2 !rounded-[44px] !border-0 shadow-[0_10px_40px_rgba(0,0,0,0.18)]">
         <DrawerHeader className="items-center pt-4 text-center">
           {ask && ART[ask] && <img src={ART[ask]} alt="" className="mb-2 size-[120px] object-contain" />}
           <DrawerTitle className="font-display text-[22px]">{copy?.title}</DrawerTitle>
