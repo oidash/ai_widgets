@@ -9,6 +9,7 @@ import coverRight from '@/assets/widgets/cover-right.jpg'
 import leaves from '@/assets/widgets/leaves.jpg'
 import flowers from '@/assets/widgets/flowers.jpg'
 import daughter from '@/assets/widgets/daughter.jpg'
+import jack from '@/assets/widgets/jack.jpg'
 import pod1 from '@/assets/widgets/pod-1.jpg'
 import pod2 from '@/assets/widgets/pod-2.jpg'
 import pod3 from '@/assets/widgets/pod-3.jpg'
@@ -31,7 +32,6 @@ const mix = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5)
 const MEN = mix([avM32, avM75, avM46, avM8])
 const WOMEN = mix([avW44, avW68, avW12, avW90])
 const AVATARS = mix([...MEN, ...WOMEN])
-const meetingAvatar = MEN[1] // Jack
 const memojiDavid = MEN[2]
 const memojiSara = WOMEN[0]
 
@@ -70,6 +70,8 @@ const PILL_GLASS: CSSProperties = {
 const LIME = '#D9F99D'
 const LILAC = '#E9B8F5'
 const PINK = '#F9A8D4'
+/** «Цвет морской волны» (Daria) */
+const SEA_WAVE = '#2B8C8C'
 
 function Surface({ style, glass, className, children }: { style?: CSSProperties; glass?: boolean; className?: string; children?: ReactNode }) {
   return (
@@ -161,18 +163,18 @@ function Music() {
 function Meeting() {
   const m = INSET / 2 + 2
   return (
-    <Surface className="flex flex-col text-neutral-900" style={{ background: LILAC }}>
+    <Surface className="flex flex-col text-white" style={{ background: SEA_WAVE }}>
       <div className="flex items-center gap-[8px]" style={{ padding: `${INSET}px ${PAD}px 0 ${INSET}px` }}>
-        <Img src={meetingAvatar} className="size-[34px] shrink-0 rounded-full" />
+        <Img src={jack} className="size-[34px] shrink-0 rounded-full" />
         <div className="min-w-0">
           <div className="text-[15px] leading-[18px] font-bold">Meeting</div>
-          <div className="truncate text-[11px] leading-[14px] font-semibold text-neutral-900/70">
-            with <span className="text-[#C2410C]">@JackReed</span>
+          <div className="truncate text-[11px] leading-[14px] font-semibold text-white/60">
+            with @JackReed
           </div>
         </div>
       </div>
       <div className="relative flex-1 overflow-hidden" style={{ margin: `10px ${m}px ${m}px`, borderRadius: CUSTOM_RADIUS - m }}>
-        <img src={meetingPhoto} alt="" draggable={false} className="absolute inset-0 size-full scale-[1.05] object-cover object-[50%_35%]" />
+        <img src={meetingPhoto} alt="" draggable={false} className="absolute inset-0 size-full scale-[1.05] object-cover" />
         <div className="absolute inset-x-0 flex justify-center text-white" style={{ bottom: 8 }}>
           <div className="flex h-[24px] items-center gap-[5px] rounded-full px-[9px] text-[11px] font-semibold" style={PILL_GLASS}>
             <CalendarClock className="size-[12px]" />
