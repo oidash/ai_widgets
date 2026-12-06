@@ -38,6 +38,7 @@ src/
   components/
     ui/                 shadcn/ui (button, drawer, input-group, card, scroll-area, ...) — copied from registry, edit freely
     ai-elements/        AI Elements: suggestion, conversation
+    goodui/             goodui chat-composer + model-picker (MIT, goodui.dev); helpers in lib/goodui-*
     widget/WidgetView   widget at real iOS sizes (S/M/L), placeholder content, scale prop
     PhoneFrame          device frame; drawers portal into the phone screen (usePhoneScreen)
     StatusBar           static 9:41 status bar
