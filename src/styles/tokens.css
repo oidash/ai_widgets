@@ -1,0 +1,31 @@
+/* Design tokens. The "iOS visual style" step will refine these values. */
+:root {
+  --screen-w: 390px;
+  --screen-h: 844px;
+  --safe-top: 54px;     /* status bar + Dynamic Island */
+  --safe-bottom: 34px;  /* home indicator */
+
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+
+  --bg: #f2f2f7;               /* systemGroupedBackground */
+  --surface: #ffffff;
+  --label: #000000;
+  --label-2: rgba(60, 60, 67, 0.6);
+  --label-3: rgba(60, 60, 67, 0.3);
+  --separator: rgba(60, 60, 67, 0.12);
+  --fill: rgba(118, 118, 128, 0.12);
+  --accent: #007aff;
+
+  --radius-widget: 22px;
+  --radius-card: 16px;
+  --radius-sheet: 38px;
+  --radius-button: 14px;
+
+  --widget-s: 170px;           /* small: 170x170 */
+  --widget-m-w: 364px;         /* medium: 364x170 */
+  --widget-l-h: 382px;         /* large: 364x382 */
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet-like */
+  --dur: 380ms;
+}

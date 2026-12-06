@@ -1,0 +1,18 @@
+.widget {
+  position: relative;
+  flex: none;
+  border-radius: var(--radius-widget);
+  padding: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: width var(--dur) var(--ease), height var(--dur) var(--ease);
+}
+.S { width: var(--widget-s); height: var(--widget-s); }
+.M { width: var(--widget-m-w); height: var(--widget-s); }
+.L { width: var(--widget-m-w); height: var(--widget-l-h); }
+.title { font-weight: 600; font-size: 15px; }
+.big { font-family: var(--font-display); font-size: 44px; font-weight: 300; letter-spacing: -1px; }
+.hint { font-size: 13px; opacity: 0.7; }
