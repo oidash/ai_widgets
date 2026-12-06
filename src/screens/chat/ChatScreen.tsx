@@ -77,7 +77,9 @@ export function ChatScreen() {
         {/* Input dock: rides on top of the keyboard, thread blurs progressively underneath it */}
         <motion.div
           className="absolute inset-x-0 bottom-0 z-30"
-          animate={{ y: -kb, paddingBottom: dockPad }}
+          // The expanded sheet covers everything: the input and suggestions step away under it
+          animate={{ y: state.expanded ? 40 : -kb, opacity: state.expanded ? 0 : 1, paddingBottom: dockPad }}
+          style={{ pointerEvents: state.expanded ? 'none' : undefined }}
           transition={KEYBOARD_SPRING}
         >
           <div ref={dockInner}>

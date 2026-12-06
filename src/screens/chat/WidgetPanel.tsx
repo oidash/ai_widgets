@@ -1,13 +1,13 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { ChevronLeft, ChevronUp } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
+import { motion } from 'motion/react'
 import { useApp } from '@/app/store'
 import { WidgetView, WIDGET_SIZE } from '@/components/widget/WidgetView'
-import { Button } from '@/components/ui/button'
 import { HowToBlock } from './HowToBlock'
 import { cn } from '@/lib/utils'
 
 /** Panel height when collapsed; the chat starts below it. */
-export const PANEL_COLLAPSED = 211 // a quarter of the 844pt screen
+export const PANEL_COLLAPSED = 231 // about a quarter of the 844pt screen; grabber sits clear of the widget's shadow
 const DRAG_THRESHOLD = 60
 
 /** Widget fits these boxes; expanded = scale up only */
@@ -66,9 +66,15 @@ export function WidgetPanel() {
         <WidgetView spec={draft} scale={scale} busy={busy} onClick={() => !expanded && setExpanded(true)} />
 
         {expanded && (
-          <Button size="lg" className="h-[52px] w-full shrink-0 rounded-2xl text-[17px]" onClick={() => dispatch({ type: 'use' })}>
+          // Same look as Home's "Generate widget" CTA
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            style={{ borderRadius: 999, backgroundColor: '#171717' }}
+            className="flex h-16 w-full shrink-0 items-center justify-center gap-2 text-[18px] font-semibold text-white animate-in fade-in slide-in-from-bottom-2 duration-500"
+            onClick={() => dispatch({ type: 'use' })}
+          >
             Use widget
-          </Button>
+          </motion.button>
         )}
 
         {expanded && used && <HowToBlock />}
@@ -80,7 +86,7 @@ export function WidgetPanel() {
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
         aria-label={expanded ? 'Collapse' : 'Expand'} role="button"
       >
-        {expanded ? <ChevronUp className="size-5 text-muted-foreground" /> : <div className="h-[5px] w-9 rounded-full bg-muted-foreground/30" />}
+        <div className="h-[5px] w-9 rounded-full bg-muted-foreground/30" />
       </div>
     </section>
   )
