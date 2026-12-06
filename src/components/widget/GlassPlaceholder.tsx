@@ -1,0 +1,81 @@
+import { useEffect, useRef, type PointerEvent } from 'react'
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform, useAnimationFrame, useReducedMotion } from 'motion/react'
+
+/**
+ * Empty widget before the first prompt (Generate flow): a large horizontal iOS-style glass placeholder
+ * that floats and catches the light, after the big card on FOIL (dennougorilla.github.io/foil, MIT):
+ *  - idle float: the card slowly leans, rx = sin(0.8t)·3.4°, ry = cos(0.7t)·4.6° (FOIL's idle pose)
+ *  - the finger/pointer tilts it further (springy, up to ~20°/17°, FOIL's 0.35/0.3 rad)
+ *  - a soft light spot and a faint holographic band move with the tilt, so the reflection "slides"
+ *  - the caption is debossed into the glass (dark inner edge on top, light edge below)
+ */
+export function GlassPlaceholder({ width, height, radius, label = 'Your widget will appear here' }: {
+  width: number
+  height: number
+  radius: number
+  label?: string
+}) {
+  const reduce = useReducedMotion()
+  const box = useRef<HTMLDivElement>(null)
+
+  // Pointer tilt (−1…1), springy like FOIL's Spring(200, 16)
+  const px = useSpring(0, { stiffness: 200, damping: 16 })
+  const py = useSpring(0, { stiffness: 200, damping: 16 })
+  // Idle float
+  const ix = useMotionValue(0)
+  const iy = useMotionValue(0)
+  useAnimationFrame((t) => {
+    if (reduce) return
+    const s = t / 1000
+    ix.set(Math.sin(s * 0.8) * 3.4)
+    iy.set(Math.cos(s * 0.7) * 4.6)
+  })
+
+  const rotateX = useTransform(() => ix.get() - py.get() * 17)
+  const rotateY = useTransform(() => iy.get() + px.get() * 20)
+  // Light follows the lean: 0…100% across the card
+  const lx = useTransform(() => 50 + rotateY.get() * 2.6)
+  const ly = useTransform(() => 35 - rotateX.get() * 2.6)
+  const glare = useMotionTemplate`radial-gradient(farthest-corner circle at ${lx}% ${ly}%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.25) 28%, rgba(255,255,255,0) 60%)`
+  const holoPos = useMotionTemplate`${useTransform(() => 50 + rotateY.get() * 6)}% 50%`
+
+  const onMove = (e: PointerEvent) => {
+    const r = box.current?.getBoundingClientRect()
+    if (!r) return
+    px.set(Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)))
+    py.set(Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)))
+  }
+  const onLeave = () => { px.set(0); py.set(0) }
+  useEffect(() => onLeave, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div ref={box} style={{ width, height, perspective: 900 }} onPointerMove={onMove} onPointerLeave={onLeave} onPointerUp={onLeave} className="touch-none">
+      <motion.div
+        aria-label={label}
+        style={{ rotateX, rotateY, borderRadius: radius, transformStyle: 'preserve-3d' }}
+        className="relative size-full overflow-hidden bg-white/40 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_0_0_1px_rgba(255,255,255,0.7),inset_0_-1px_0_rgba(0,0,0,0.04),0_18px_40px_-12px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.05)]"
+      >
+        {/* Faint holographic film that slides with the tilt */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-overlay"
+          style={{ background: 'linear-gradient(115deg,#ff7eb3,#ffd36e,#7cf7c8,#6ec3ff,#c18bff,#ff7eb3) 0 0 / 400% 100%', backgroundPosition: holoPos }}
+        />
+        {/* Light reflection */}
+        <motion.div aria-hidden className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{ backgroundImage: glare }} />
+        {/* Occasional sweeping glint */}
+        <div aria-hidden className="glass-glint pointer-events-none absolute inset-0" />
+
+        {/* Debossed caption */}
+        <div className="absolute inset-0 grid place-items-center px-6">
+          <span
+            className="text-center text-[19px] font-semibold tracking-[-0.01em] text-black/[0.13]"
+            style={{ textShadow: '0 1px 0 rgba(255,255,255,0.9), 0 -1px 0 rgba(0,0,0,0.08)' }}
+          >
+            {label}
+          </span>
+        </div>
+      </motion.div>
+    </div>
+  )
+}

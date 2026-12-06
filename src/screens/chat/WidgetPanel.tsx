@@ -9,6 +9,9 @@ import { cn } from '@/lib/utils'
 
 /** Height of the widget area at the top; the thread scrolls up under its blur */
 export const PANEL_COLLAPSED = 256
+/** Taller while the big empty glass card floats below the header row (Generate, before the first result) */
+export const PANEL_EMPTY = 286
+export const panelHeight = (ready: boolean) => (ready ? PANEL_COLLAPSED : PANEL_EMPTY)
 
 /** Widget fits these boxes; expanded = scale up only */
 const fit = (size: keyof typeof WIDGET_SIZE, maxW: number, maxH: number, maxScale: number) =>
@@ -58,9 +61,9 @@ export function WidgetPanel() {
   return (
     <>
       {/* Collapsed: blur band + back + widget + glass Expand */}
-      <section className="pointer-events-none absolute inset-x-0 top-0 z-20 animate-in fade-in duration-500" style={{ height: PANEL_COLLAPSED }}>
-        <ProgressiveBlur side="top" height={PANEL_COLLAPSED + 24} />
-        <div aria-hidden className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-muted via-muted/60 to-transparent" style={{ height: PANEL_COLLAPSED * 0.75 }} />
+      <section className="pointer-events-none absolute inset-x-0 top-0 z-20 animate-in fade-in duration-500" style={{ height: panelHeight(ready) }}>
+        <ProgressiveBlur side="top" height={panelHeight(ready) + 24} />
+        <div aria-hidden className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-muted via-muted/60 to-transparent" style={{ height: panelHeight(ready) * 0.75 }} />
 
         <nav className="pointer-events-none absolute inset-x-0 top-safe-top z-30 flex h-11 items-center justify-between px-2">
           <button
@@ -77,7 +80,7 @@ export function WidgetPanel() {
           )}
         </nav>
 
-        <div className="absolute inset-x-0 z-30 flex justify-center" style={{ top: 'calc(var(--safe-top) + 4px)' }}>
+        <div className="absolute inset-x-0 z-30 flex justify-center" style={{ top: ready ? 'calc(var(--safe-top) + 4px)' : 'calc(var(--safe-top) + 52px)' }}>
           <div className="pointer-events-auto flex flex-col items-center gap-3">
             {!expanded && (
               <motion.div layoutId="widget-hero" transition={HERO}>

@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type Transition } from 'motion/react'
 import type { WidgetSpec } from '@/data/types'
 import { WidgetView, WIDGET_SIZE } from './WidgetView'
+import { GlassPlaceholder } from './GlassPlaceholder'
+
+/** Empty-state card: a medium (horizontal) widget at ~96% */
+const EMPTY = { w: 350, h: Math.round((350 * WIDGET_SIZE.M.h) / WIDGET_SIZE.M.w) }
 
 /**
  * The widget at the top of the chat, and how it changes on every request:
@@ -46,7 +50,12 @@ export function WidgetStage({ spec, scale, busy, empty = false, onClick }: {
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      {busy || empty ? (
+      {empty ? (
+        // Nothing generated yet: big horizontal floating glass card (stays through the first generation)
+        <motion.div key="empty" {...PLACEHOLDER}>
+          <GlassPlaceholder width={EMPTY.w} height={EMPTY.h} radius={21} label={busy ? 'Building your widget…' : undefined} />
+        </motion.div>
+      ) : busy ? (
         <motion.div key="placeholder" {...PLACEHOLDER}>
           <WidgetPlaceholder size={spec.size} scale={scale} sweep={busy} />
         </motion.div>

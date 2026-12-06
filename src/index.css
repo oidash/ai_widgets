@@ -94,3 +94,8 @@
   .t-shimmer::before { animation: none !important; }
   .t-stream-w { transition: none !important; filter: none !important; opacity: 1 !important; }
 }
+
+/* Glass placeholder glint (after FOIL's tile glint): a white band crosses the card now and then */
+.glass-glint { background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.7) 48%, transparent 60%) 0 0 / 250% 100% no-repeat; animation: glass-glint 5s ease-in-out infinite; }
+@keyframes glass-glint { 0%, 70% { background-position: 150% 0; } 92%, 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .glass-glint { animation: none; opacity: 0; } }
