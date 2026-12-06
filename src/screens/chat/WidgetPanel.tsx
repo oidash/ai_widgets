@@ -18,8 +18,9 @@ const BLUR_TAIL = 150
 export const panelHeight = (ready: boolean, floating: boolean) =>
   floating ? (ready ? PANEL_FLOAT_READY : PANEL_EMPTY) : PANEL_COLLAPSED
 
-/** Generate flow and the quote scenario (Daria) put the widget on the big floating card */
-export const isFloating = (mode: 'create' | 'edit', kind: string) => mode === 'create' || kind === 'quote'
+/** Generate flow and every horizontal (M) widget put the widget on the big floating card (Daria): the quote,
+ *  the wide ready-made ones, and any widget once it has become the weather widget. Square ones stay compact. */
+export const isFloating = (mode: 'create' | 'edit', size: string) => mode === 'create' || size === 'M'
 
 /** Widget fits these boxes; expanded = scale up only */
 const fit = (size: keyof typeof WIDGET_SIZE, maxW: number, maxH: number, maxScale: number) =>
@@ -59,7 +60,7 @@ export function WidgetPanel() {
   const { state, dispatch } = useApp()
   const { expanded, used, draft, busy, ready } = state
   // Generate flow keeps the big floating card for good; a picked widget (edit) uses the compact top
-  const floating = isFloating(state.chatMode, draft.kind)
+  const floating = isFloating(state.chatMode, draft.size)
   const h = panelHeight(ready, floating)
   const setExpanded = (v: boolean) => {
     ;(document.activeElement as HTMLElement | null)?.blur() // close the keyboard
@@ -76,11 +77,11 @@ export function WidgetPanel() {
         <ProgressiveBlur side="top" height={h + BLUR_TAIL} />
         <div aria-hidden className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-muted via-muted/60 to-transparent" style={{ height: h + 40 }} />
 
-        <nav className="pointer-events-none absolute inset-x-0 top-safe-top z-30 flex h-11 items-center justify-between px-2">
+        <nav className="pointer-events-none absolute inset-x-0 top-safe-top z-30 flex h-11 items-center justify-between px-4">
           <button
             aria-label="Back"
             onClick={() => dispatch({ type: 'goHome' })}
-            className="pointer-events-auto grid size-10 place-items-center rounded-full bg-black/5 text-foreground transition-transform active:scale-90"
+            className="pointer-events-auto grid size-10 place-items-center rounded-full bg-white text-foreground shadow-[0_4px_14px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.03)] transition-transform active:scale-90"
           >
             <ChevronLeft className="size-[22px] -translate-x-px" strokeWidth={2.2} />
           </button>
@@ -133,7 +134,7 @@ export function WidgetPanel() {
               {used && (
                 <motion.nav
                   key="saved-back"
-                  className="absolute inset-x-0 top-safe-top z-10 flex h-11 items-center px-2"
+                  className="absolute inset-x-0 top-safe-top z-10 flex h-11 items-center px-4"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -142,7 +143,7 @@ export function WidgetPanel() {
                   <button
                     aria-label="Back to home"
                     onClick={(e) => { e.stopPropagation(); dispatch({ type: 'goHome' }) }}
-                    className="grid size-10 place-items-center rounded-full bg-black/5 text-foreground transition-transform active:scale-90"
+                    className="grid size-10 place-items-center rounded-full bg-white text-foreground shadow-[0_4px_14px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.03)] transition-transform active:scale-90"
                   >
                     <ChevronLeft className="size-[22px] -translate-x-px" strokeWidth={2.2} />
                   </button>

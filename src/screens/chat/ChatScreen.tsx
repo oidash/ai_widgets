@@ -63,7 +63,7 @@ export function ChatScreen() {
         <Conversation className="relative z-10 h-full" onPointerDown={() => focused && (document.activeElement as HTMLElement)?.blur()}>
           <ConversationContent
             className="min-h-full justify-end gap-5 px-4"
-            style={{ paddingTop: panelHeight(state.ready, isFloating(state.chatMode, state.draft.kind)) + 8, paddingBottom: dockH + kb + 32 }}
+            style={{ paddingTop: panelHeight(state.ready, isFloating(state.chatMode, state.draft.size)) + 8, paddingBottom: dockH + kb + 32 }}
           >
             {state.messages.map((m) => {
               if (m.from === 'user') return <UserMessage key={m.id}>{m.text}</UserMessage>
