@@ -15,7 +15,7 @@ export function PermissionDrawer({ ask, onAnswer }: { ask?: Permission; onAnswer
     <Drawer open={!!ask} onOpenChange={(open) => { if (!open && ask) onAnswer(false) }} container={container}>
       <DrawerContent className="rounded-t-[38px]!">
         <DrawerHeader className="pt-6">
-          <DrawerTitle className="text-[22px]">{copy?.title}</DrawerTitle>
+          <DrawerTitle className="font-display text-[22px]">{copy?.title}</DrawerTitle>
           <DrawerDescription className="text-[15px]">{copy?.text}</DrawerDescription>
         </DrawerHeader>
         <DrawerFooter className="pb-[calc(var(--safe-bottom)+8px)]">

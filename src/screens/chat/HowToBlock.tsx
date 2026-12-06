@@ -14,7 +14,7 @@ export function HowToBlock() {
   return (
     <Card className="w-full shrink-0 gap-4 rounded-3xl border-0 bg-muted py-5 shadow-none animate-in fade-in slide-in-from-bottom-4 duration-500">
       <CardHeader className="px-5">
-        <CardTitle className="text-[20px]">Как добавить на экран Домой</CardTitle>
+        <CardTitle className="font-display text-[20px]">Как добавить на экран Домой</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 px-5">
         {steps.map((t, i) => (
