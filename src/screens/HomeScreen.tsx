@@ -2,6 +2,7 @@ import { Sparkles } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { examples, featured } from '@/data/templates'
 import { Carousel3D } from '@/components/Carousel3D'
+import { WigglingCarousel } from '@/components/WigglingCarousel'
 import { motion } from 'motion/react'
 import { MORPH, PROMPT_LAYOUT_ID } from '@/screens/chat/ChatInput'
 import { CarouselDots } from '@/components/ui/carousel-dots'
@@ -13,6 +14,12 @@ import { WiggleTile } from '@/components/wigggle/WiggleTile'
  * → pagination dots → CTA "Generate widget". The gallery grid sits below and peeks out from under the white
  * blur at the bottom; scrolling up reveals it. Cards and grid are wigggle-ui widgets in random order.
  */
+/**
+ * Which carousel the home screen shows. 'wiggle' = Watermelon wiggling cards (current, Daria 2026-12-06);
+ * '3d' = the previous curved 3D strip (Carousel3D). Switch back by changing this one value.
+ */
+const CAROUSEL: 'wiggle' | '3d' = 'wiggle'
+
 export function HomeScreen() {
   const { state, dispatch } = useApp()
   const index = Math.max(0, featured.findIndex((w) => w.id === state.selectedId))
@@ -30,16 +37,21 @@ export function HomeScreen() {
             <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight">Make a widget that’s fully yours</h1>
           </header>
 
-          <Carousel3D
-            items={featured}
-            index={index}
-            onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
-            renderItem={(w) => (
-              <div className="rounded-3xl shadow-[0_18px_30px_-14px_rgba(0,0,0,0.25)]">
-                <WiggleTile id={w.wiggleId!} size={170} />
-              </div>
-            )}
-          />
+          {CAROUSEL === 'wiggle' ? (
+            <WigglingCarousel
+              items={featured}
+              index={index}
+              onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
+              renderItem={(w) => <WiggleTile id={w.wiggleId!} size={170} />}
+            />
+          ) : (
+            <Carousel3D
+              items={featured}
+              index={index}
+              onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
+              renderItem={(w) => <WiggleTile id={w.wiggleId!} size={170} />}
+            />
+          )}
 
           <CarouselDots
             count={featured.length}

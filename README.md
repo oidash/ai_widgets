@@ -59,6 +59,7 @@ src/
 | Task | Files |
 |---|---|
 | Theme (colors, radius, font) | `src/index.css` |
+| Home carousel style (wiggle ↔ previous 3D) | `CAROUSEL` constant at the top of `screens/HomeScreen.tsx` |
 | Home content / layout (which widgets, order) | `data/templates.ts`, `components/wigggle/registry.ts`, `screens/HomeScreen.tsx` |
 | Widget look per kind / generation reveal | `components/widget/WidgetView.tsx` |
 | AI replies, prompts, permissions | `data/aiScript.ts`, `app/useChat.ts` |
