@@ -76,7 +76,7 @@ export const CHAT_COPY: Record<ChatMode, { greeting: string; placeholder: string
     placeholder: 'Describe a change',
   },
 }
-const EDIT_SUGGESTIONS = ['Make it dark', 'Add a photo of my dog as the background', 'Make it a weather widget']
+const EDIT_SUGGESTIONS = ['Make it a weather widget']
 
 function reducer(s: AppState, a: Action): AppState {
   switch (a.type) {

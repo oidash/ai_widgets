@@ -9,11 +9,13 @@ import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform, use
  *  - a soft light spot and a faint holographic band move with the tilt, so the reflection "slides"
  *  - the caption is debossed into the glass (dark inner edge on top, light edge below)
  */
-export function GlassPlaceholder({ width, height, radius, label = 'Your widget will appear here' }: {
+export function GlassPlaceholder({ width, height, radius, label = 'Your widget will appear here', blinking = false }: {
   width: number
   height: number
   radius: number
   label?: string
+  /** Generating: the card blinks (temporary, Daria will send the animation) */
+  blinking?: boolean
 }) {
   const reduce = useReducedMotion()
   const box = useRef<HTMLDivElement>(null)
@@ -52,6 +54,8 @@ export function GlassPlaceholder({ width, height, radius, label = 'Your widget w
     <div ref={box} style={{ width, height, perspective: 900 }} onPointerMove={onMove} onPointerLeave={onLeave} onPointerUp={onLeave} className="touch-none">
       <motion.div
         aria-label={label}
+        animate={blinking ? { opacity: [1, 0.45, 1] } : { opacity: 1 }}
+        transition={blinking ? { duration: 1.1, ease: 'easeInOut', repeat: Infinity } : { duration: 0.3 }}
         style={{ rotateX, rotateY, borderRadius: radius, transformStyle: 'preserve-3d' }}
         className="relative size-full overflow-hidden bg-white/40 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_0_0_1px_rgba(255,255,255,0.7),inset_0_-1px_0_rgba(0,0,0,0.04),0_18px_40px_-12px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.05)]"
       >

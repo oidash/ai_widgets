@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { CHAT_COPY, useApp } from '@/app/store'
+import { STEP } from '@/data/aiScript'
 import { useChat } from '@/app/useChat'
 import { Conversation, ConversationContent } from '@/components/ai-elements/conversation'
 import { useStickToBottomContext } from 'use-stick-to-bottom'
@@ -8,7 +9,7 @@ import { BotMessage, UserMessage } from '@/components/chat/Message'
 import { IOSKeyboard, KEYBOARD_HEIGHT, KEYBOARD_SPRING } from '@/components/IOSKeyboard'
 import { WidgetPanel, panelHeight } from './WidgetPanel'
 import { ChatInput, type ChatInputHandle } from './ChatInput'
-import { PermissionDrawer } from './PermissionDrawer'
+import { PermissionAlert } from './PermissionAlert'
 
 /**
  * Screen 2. Widget panel on top (expands like a sheet), the thread below it anchored to the bottom,
@@ -91,6 +92,7 @@ export function ChatScreen() {
               onFocusChange={setFocused}
               onTextChange={setText}
               placeholder={CHAT_COPY[state.chatMode].placeholder}
+              onPhoto={() => send(STEP.photo)}
             />
           </div>
         </motion.div>
@@ -104,7 +106,7 @@ export function ChatScreen() {
         onBackspace={() => input.current?.backspace()}
         onReturn={() => input.current?.submit()}
       />
-      <PermissionDrawer ask={state.permissionAsk?.permission} onAnswer={answerPermission} />
+      <PermissionAlert ask={state.permissionAsk?.permission} onAnswer={answerPermission} />
     </div>
   )
 }

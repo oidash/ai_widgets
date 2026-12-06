@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowUp, Mic, Plus, Sparkles } from 'lucide-react'
+import { ArrowUp, ImagePlus, Mic, Sparkles } from 'lucide-react'
 import { Suggestion, Suggestions } from '@/components/ai-elements/suggestion'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group'
 import { cn } from '@/lib/utils'
@@ -17,7 +17,7 @@ export interface ChatInputHandle {
 }
 
 /**
- * AI Elements Suggestions row + shadcn InputGroup: text on top, tools row below (+ left, mic and send right).
+ * AI Elements Suggestions row + shadcn InputGroup: text on top, tools row below (photo left, mic and send right).
  * inputMode="none": the phone's own keyboard stays hidden, the drawn iOS keyboard (IOSKeyboard) types instead;
  * a hardware keyboard still works. Enter sends, Shift+Enter = new line.
  * The field sits in a shell that shares its layoutId with the Home "Generate widget" button,
@@ -30,7 +30,9 @@ export const ChatInput = forwardRef<ChatInputHandle, {
   onFocusChange: (focused: boolean) => void
   onTextChange?: (text: string) => void
   placeholder: string
-}>(function ChatInput({ suggestions, disabled, onSend, onFocusChange, onTextChange, placeholder }, ref) {
+  /** Photo button: starts the "add a photo" step (system photo-access alert) */
+  onPhoto?: () => void
+}>(function ChatInput({ suggestions, disabled, onSend, onFocusChange, onTextChange, placeholder, onPhoto }, ref) {
   const [text, setTextState] = useState('')
   const area = useRef<HTMLTextAreaElement>(null)
   const setText = (t: string) => { setTextState(t); onTextChange?.(t) }
@@ -93,11 +95,13 @@ export const ChatInput = forwardRef<ChatInputHandle, {
               <InputGroupButton
                 size="icon-sm"
                 variant="ghost"
-                aria-label="Add photo or file"
+                aria-label="Add photo"
+                disabled={disabled}
                 onPointerDown={(e) => e.preventDefault()}
+                onClick={() => { area.current?.blur(); onPhoto?.() }}
                 className="size-8 rounded-full text-foreground/70 hover:bg-muted"
               >
-                <Plus className="size-5" strokeWidth={2} />
+                <ImagePlus className="size-[19px]" strokeWidth={2} />
               </InputGroupButton>
               <div className="flex items-center gap-1">
                 <InputGroupButton

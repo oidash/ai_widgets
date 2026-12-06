@@ -2,6 +2,7 @@ import type { WidgetSpec } from '@/data/types'
 import { cn } from '@/lib/utils'
 import { WiggleTile } from '@/components/wigggle/WiggleTile'
 import { CustomTile } from '@/components/custom/CustomTile'
+import { WeatherWidget } from './WeatherWidget'
 
 /** Real iOS widget sizes in points */
 export const WIDGET_SIZE = { S: { w: 170, h: 170 }, M: { w: 364, h: 170 }, L: { w: 364, h: 382 } } as const
@@ -19,6 +20,21 @@ export function WidgetView({ spec, scale = 1, busy = false, className, onClick }
   onClick?: () => void
 }) {
   const { w, h } = WIDGET_SIZE[spec.size]
+  if (spec.kind === 'weather' && !spec.customId && !spec.wiggleId) {
+    // The demo's generated widget (see WeatherWidget)
+    return (
+      <div style={{ width: w * scale, height: h * scale }} className={cn('relative shrink-0 transition-[width,height] duration-500 ease-ios', className)}>
+        <div
+          role={onClick ? 'button' : undefined}
+          onClick={onClick}
+          style={{ width: w, height: h, transform: `scale(${scale})` }}
+          className={cn('absolute top-0 left-0 origin-top-left rounded-[22px] shadow-xl shadow-black/10 transition-transform duration-500 ease-ios', onClick && 'cursor-pointer')}
+        >
+          <WeatherWidget spec={spec} />
+        </div>
+      </div>
+    )
+  }
   if (spec.wiggleId || spec.customId) {
     // Real widget from wigggle-ui (square), centred in the iOS size box
     return (

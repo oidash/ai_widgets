@@ -53,7 +53,7 @@ export function WidgetStage({ spec, scale, busy, empty = false, onClick }: {
       {empty ? (
         // Nothing generated yet: big horizontal floating glass card (stays through the first generation)
         <motion.div key="empty" {...PLACEHOLDER}>
-          <GlassPlaceholder width={EMPTY.w} height={EMPTY.h} radius={21} label={busy ? 'Building your widget…' : undefined} />
+          <GlassPlaceholder width={EMPTY.w} height={EMPTY.h} radius={21} label={busy ? 'Building your widget…' : undefined} blinking={busy} />
         </motion.div>
       ) : busy ? (
         <motion.div key="placeholder" {...PLACEHOLDER}>

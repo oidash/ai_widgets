@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useApp } from './store'
-import { fallback, findRule, type AiReply } from '@/data/aiScript'
+import { fallbackFor, findRule, type AiReply } from '@/data/aiScript'
 
 const GENERATION_MS = 1400
 const id = () => `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
@@ -27,7 +27,7 @@ export function useChat() {
     if (!prompt || state.busy) return
     dispatch({ type: 'addMessage', message: { id: id(), from: 'user', text: prompt } })
     const rule = findRule(prompt)
-    if (!rule) return reply(fallback)
+    if (!rule) return reply(fallbackFor(state.draft))
     const p = rule.permission
     if (p && state.denied.includes(p) && rule.denied) return reply(rule.denied(state.draft))
     if (p && !state.granted.includes(p)) return dispatch({ type: 'askPermission', permission: p, prompt })
@@ -41,7 +41,7 @@ export function useChat() {
     dispatch({ type: 'answerPermission', allow })
     const rule = findRule(ask.prompt)
     if (!rule) return
-    reply(allow ? rule.reply(state.draft) : (rule.denied?.(state.draft) ?? fallback))
+    reply(allow ? rule.reply(state.draft) : (rule.denied?.(state.draft) ?? fallbackFor(state.draft)))
   }, [state.permissionAsk, state.draft, dispatch, reply])
 
   return { send, answerPermission }
