@@ -1,52 +1,112 @@
+import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { Sparkles } from 'lucide-react'
+import { ArrowUp, Sparkles } from 'lucide-react'
 import { Suggestion, Suggestions } from '@/components/ai-elements/suggestion'
-import { ChatComposer } from '@/components/goodui/chat-composer'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group'
+import { cn } from '@/lib/utils'
 
 /** Shared by Home CTA and chat input so Motion morphs one into the other */
 export const PROMPT_LAYOUT_ID = 'prompt-shell'
 export const MORPH = { type: 'spring', stiffness: 170, damping: 26 } as const
 
+/** What the drawn iOS keyboard needs to type into the field */
+export interface ChatInputHandle {
+  type: (s: string) => void
+  backspace: () => void
+  submit: () => void
+}
+
 /**
- * AI Elements Suggestions row + goodui ChatComposer (https://goodui.dev/components/ai/chat-composer, MIT).
- * Enter sends, Shift+Enter = new line, focus lights the composer's halo.
- * The composer sits in a shell that shares its layoutId with the Home "Generate widget" button,
+ * AI Elements Suggestions row + shadcn InputGroup (textarea + round send button).
+ * inputMode="none": the phone's own keyboard stays hidden, the drawn iOS keyboard (IOSKeyboard) types instead;
+ * a hardware keyboard still works. Enter sends, Shift+Enter = new line.
+ * The field sits in a shell that shares its layoutId with the Home "Generate widget" button,
  * so the button flies down into it; a black overlay with the button label fades out on arrival.
  */
-export function ChatInput({ suggestions, disabled, onSend }: {
+export const ChatInput = forwardRef<ChatInputHandle, {
   suggestions: string[]
   disabled?: boolean
   onSend: (text: string) => void
-}) {
+  onFocusChange: (focused: boolean) => void
+  onTextChange?: (text: string) => void
+}>(function ChatInput({ suggestions, disabled, onSend, onFocusChange, onTextChange }, ref) {
+  const [text, setTextState] = useState('')
+  const area = useRef<HTMLTextAreaElement>(null)
+  const setText = (t: string) => { setTextState(t); onTextChange?.(t) }
+
   const submit = (t: string) => {
     if (!t.trim() || disabled) return
-    onSend(t)
+    onSend(t.trim())
+    setText('')
   }
 
+  useImperativeHandle(ref, () => ({
+    type: (s) => {
+      const el = area.current
+      const a = el?.selectionStart ?? text.length
+      const b = el?.selectionEnd ?? text.length
+      setText(text.slice(0, a) + s + text.slice(b))
+      requestAnimationFrame(() => el?.setSelectionRange(a + s.length, a + s.length))
+    },
+    backspace: () => {
+      const el = area.current
+      const a = el?.selectionStart ?? text.length
+      const b = el?.selectionEnd ?? text.length
+      const from = a === b ? Math.max(0, a - 1) : a
+      setText(text.slice(0, from) + text.slice(b))
+      requestAnimationFrame(() => el?.setSelectionRange(from, from))
+    },
+    submit: () => submit(text),
+  }))
+
+  const canSend = !!text.trim() && !disabled
+
   return (
-    <div className="flex flex-col gap-2 bg-muted pt-2 pb-[calc(var(--safe-bottom)+4px)]">
+    <div className="flex flex-col gap-2 pt-2">
       <Suggestions className="px-4 animate-in fade-in slide-in-from-bottom-2 delay-200 duration-500 fill-mode-both">
         {suggestions.map((s) => (
           <Suggestion key={s} suggestion={s} onClick={submit} disabled={disabled} className="bg-background" />
         ))}
       </Suggestions>
       <div className="px-4">
-        <motion.div layoutId={PROMPT_LAYOUT_ID} transition={MORPH} style={{ borderRadius: 16 }} className="relative">
-          <ChatComposer
-            placeholder="Что изменить?"
-            autoFocus
-            streaming={disabled}
-            onStop={() => {}}
-            onSubmit={(text) => submit(text)}
-            className="bg-background"
-          />
+        <motion.div layoutId={PROMPT_LAYOUT_ID} transition={MORPH} style={{ borderRadius: 24 }} className="relative">
+          <InputGroup className="rounded-[24px] border-black/[0.06] bg-background shadow-[0_4px_20px_rgba(0,0,0,0.06)] has-[[data-slot=input-group-control]:focus-visible]:border-black/10 has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+            <InputGroupTextarea
+              ref={area}
+              rows={1}
+              value={text}
+              inputMode="none"
+              enterKeyHint="send"
+              placeholder="Что изменить?"
+              onChange={(e) => setText(e.target.value)}
+              onFocus={() => onFocusChange(true)}
+              onBlur={() => onFocusChange(false)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(text) }
+              }}
+              className="max-h-32 min-h-0 py-[13px] pl-4 text-[16px] leading-[22px] md:text-[16px]"
+            />
+            <InputGroupAddon align="inline-end" className="self-end pb-[7px]">
+              <InputGroupButton
+                size="icon-sm"
+                variant="default"
+                aria-label="Отправить"
+                disabled={!canSend}
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={() => submit(text)}
+                className={cn('size-8 rounded-full transition-opacity', !canSend && 'opacity-25')}
+              >
+                <ArrowUp className="size-[18px]" strokeWidth={2.4} />
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
           {/* The button's look fades away once it has landed */}
           <motion.div
             aria-hidden
             initial={{ opacity: 1 }}
             animate={{ opacity: 0 }}
             transition={{ duration: 0.35, delay: 0.25, ease: 'easeOut' }}
-            style={{ borderRadius: 16 }}
+            style={{ borderRadius: 24 }}
             className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center gap-2 bg-[#171717] text-[18px] font-semibold text-white"
           >
             <Sparkles className="size-5" />
@@ -56,4 +116,4 @@ export function ChatInput({ suggestions, disabled, onSend }: {
       </div>
     </div>
   )
-}
+})
