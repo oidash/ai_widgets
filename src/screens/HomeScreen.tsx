@@ -19,10 +19,10 @@ export function HomeScreen() {
   return (
     <div className="absolute inset-0">
       <div className="no-scrollbar h-full overflow-y-auto pt-safe-top text-center">
-        {/* First view (fixed layout tuned by Daria): title at 181px from screen top, cards at 357px, gallery peeks at ~670px */}
-        <div className="flex h-[600px] flex-col items-center gap-[2px] pt-[127px]">
-          <header className="mb-[25.5px] px-6">
-            <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight">Make a widget that’s fully yours</h1>
+        {/* First view (fixed layout tuned by Daria): title at 211px from screen top, cards at 357px, gallery starts ~710px where the bottom blur begins */}
+        <div className="flex h-[640px] flex-col items-center gap-[2px] pt-[157px]">
+          <header className="mb-[-4.5px] px-6">
+            <h1 className="font-display text-[34px] leading-tight font-bold tracking-tight">Make a widget that’s fully yours</h1>
             <p className="mt-2 text-[17px] text-muted-foreground">Pick an idea or describe your own</p>
           </header>
 
@@ -50,8 +50,9 @@ export function HomeScreen() {
             onSelect={(i) => dispatch({ type: 'select', id: featured[i].id })}
           />
 
-          <div className="w-full px-5 pt-5">
-            <Button size="lg" className="h-[52px] w-full rounded-2xl text-[17px]" onClick={() => dispatch({ type: 'openChat', widget: selected })}>
+          <div className="flex w-full flex-col items-center gap-2.5 px-5 pt-4">
+            <span className="text-[13px] font-medium tracking-wide text-muted-foreground uppercase">or</span>
+            <Button size="lg" className="h-16 w-full rounded-full text-[18px]" onClick={() => dispatch({ type: 'openChat', widget: selected })}>
               <Sparkles className="size-5" />
               Generate widget
             </Button>
