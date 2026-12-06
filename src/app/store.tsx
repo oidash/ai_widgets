@@ -23,6 +23,9 @@ export interface AppState {
   /** AI is "generating": widget shows the reveal state */
   busy: boolean
   /** Top panel expanded (big widget + "Use widget") */
+  /** The top widget has real content: a picked ready-made one, or Generate after the first applied prompt.
+   *  Until then the top shows an empty placeholder and there is no Use widget / Expand. */
+  ready: boolean
   expanded: boolean
   /** "Use widget" pressed: how-to block is shown */
   used: boolean
@@ -53,6 +56,7 @@ const initial: AppState = {
   messages: [],
   suggestions: starterSuggestions,
   busy: false,
+  ready: false,
   expanded: false,
   used: false,
   granted: [],
@@ -83,13 +87,15 @@ function reducer(s: AppState, a: Action): AppState {
         ...s, screen: 'chat', chatMode: a.mode,
         messages: [{ id: 'greeting', from: 'ai', text: CHAT_COPY[a.mode].greeting }],
         suggestions: a.mode === 'edit' ? EDIT_SUGGESTIONS : starterSuggestions, busy: false, expanded: false, used: false,
-        draft: a.widget ? { ...a.widget, id: `w-${Date.now()}` } : newWidget(),
+        // Generate starts from an empty placeholder; a picked widget comes in ready
+        ready: a.mode === 'edit' && !!a.widget,
+        draft: a.mode === 'edit' && a.widget ? { ...a.widget, id: `w-${Date.now()}` } : newWidget(),
       }
     case 'goHome':
       return { ...s, screen: 'home', permissionAsk: undefined }
     case 'updateDraft':
       // A new kind (e.g. clock → weather) drops the ready-made wigggle tile so the change is visible
-      return { ...s, draft: { ...s.draft, ...a.patch, ...(a.patch.kind && a.patch.kind !== s.draft.kind ? { wiggleId: undefined, customId: undefined } : {}) } }
+      return { ...s, ready: true, draft: { ...s.draft, ...a.patch, ...(a.patch.kind && a.patch.kind !== s.draft.kind ? { wiggleId: undefined, customId: undefined } : {}) } }
     case 'addMessage':
       return { ...s, messages: [...s.messages, a.message] }
     case 'setSuggestions':
