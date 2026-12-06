@@ -5,10 +5,12 @@ import { cn } from '@/lib/utils'
  * a stack of backdrop-blur layers, each stronger than the last and masked to its own band,
  * so content gets gradually blurrier towards the edge instead of fading to white.
  */
-export function ProgressiveBlur({ side = 'bottom', height = 120, layers = 7, className }: {
+export function ProgressiveBlur({ side = 'bottom', height = 120, layers = 7, bleed = 0, className }: {
   side?: 'top' | 'bottom'
   height?: number
   layers?: number
+  /** px the effect extends past the left/right and outer edge (needs a white area there, see HomeScreen) */
+  bleed?: number
   className?: string
 }) {
   const dir = side === 'bottom' ? 'to bottom' : 'to top'
@@ -16,8 +18,8 @@ export function ProgressiveBlur({ side = 'bottom', height = 120, layers = 7, cla
   return (
     <div
       aria-hidden
-      className={cn('pointer-events-none absolute inset-x-0 z-20', side === 'bottom' ? 'bottom-0' : 'top-0', className)}
-      style={{ height }}
+      className={cn('pointer-events-none absolute z-20', className)}
+      style={{ height: height + bleed, left: -bleed, right: -bleed, [side]: -bleed }}
     >
       {Array.from({ length: layers }, (_, i) => {
         // Each layer: blur doubles; visible from its band start, fully on one band later

@@ -18,12 +18,15 @@ export function HomeScreen() {
   const selected = featured[index]
 
   return (
-    <div className="absolute inset-0">
+    // Black smudges fix: the root is a "backdrop root" (filter: opacity(1)) that bleeds 40px past the
+    // screen on every side with a white background, so the blur edges sample white, never the dark bezel.
+    <div className="absolute -inset-10 bg-background p-10" style={{ filter: 'opacity(1)' }}>
+    <div className="relative h-full">
       <div className="no-scrollbar h-full overflow-y-auto pt-safe-top text-center">
         {/* First view (fixed layout tuned by Daria): title 171px from screen top, cards 317px, 'or' line 585px + CTA 615px fixed, gallery heading ~760px */}
         <div className="flex h-[690px] flex-col items-center gap-[2px] pt-[117px]">
           <header className="mb-[29px] px-6">
-            <h1 className="font-display text-[34px] leading-tight font-bold tracking-tight">Make a widget that’s fully yours</h1>
+            <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight">Make a widget that’s fully yours</h1>
           </header>
 
           <Carousel3D
@@ -50,9 +53,9 @@ export function HomeScreen() {
             onSelect={(i) => dispatch({ type: 'select', id: featured[i].id })}
           />
 
-          <div className="flex w-full flex-col items-center gap-2.5 px-5 pt-[56px]">
+          <div className="flex w-full flex-col items-center gap-4 px-5 pt-[50px]">
             <span className="text-[13px] font-medium text-muted-foreground">or describe your own</span>
-            <Button size="lg" className="h-16 w-full rounded-full text-[18px] font-medium" onClick={() => dispatch({ type: 'openChat', widget: selected })}>
+            <Button size="lg" className="h-16 w-full rounded-full text-[18px] font-semibold" onClick={() => dispatch({ type: 'openChat', widget: selected })}>
               <Sparkles className="size-5" />
               Generate widget
             </Button>
@@ -61,7 +64,7 @@ export function HomeScreen() {
 
         {/* Gallery grid, peeks out under the blur */}
         <section className="px-5 pt-4 pb-40">
-          <h2 className="font-display pb-5 text-[24px] leading-tight font-bold tracking-tight">Ready-made widgets</h2>
+          <h2 className="font-display pb-5 text-[24px] leading-tight font-semibold tracking-tight">Ready-made widgets</h2>
           <div className="grid grid-cols-2 gap-4">
             {examples.map((w) => (
               <button
@@ -78,8 +81,9 @@ export function HomeScreen() {
       </div>
 
       {/* Progressive blur edges at the top and bottom of the scroll */}
-      <ProgressiveBlur side="top" height={110} />
-      <ProgressiveBlur side="bottom" height={150} />
+      <ProgressiveBlur side="top" height={110} bleed={40} />
+      <ProgressiveBlur side="bottom" height={150} bleed={40} />
+    </div>
     </div>
   )
 }
