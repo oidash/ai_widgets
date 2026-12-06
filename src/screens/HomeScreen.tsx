@@ -9,6 +9,7 @@ import { CarouselDots } from '@/components/ui/carousel-dots'
 import { ProgressiveBlur } from '@/components/ProgressiveBlur'
 import { WiggleTile } from '@/components/wigggle/WiggleTile'
 import { Rise, RiseText } from '@/components/Rise'
+import { Masonry } from '@/components/ui/masonry'
 import { useEffect, useState } from 'react'
 
 /**
@@ -21,6 +22,10 @@ import { useEffect, useState } from 'react'
  * '3d' = the previous curved 3D strip (Carousel3D). Switch back by changing this one value.
  */
 const CAROUSEL: 'wiggle' | '3d' = 'wiggle'
+
+/** Gallery: screen 390 − 2×20 padding; 2 columns with 16px gap */
+const GALLERY_W = 350
+const GALLERY_GAP = 16
 
 const TITLE = 'Make a widget that’s fully yours'
 /** Entrance (Animata per-character rise): title letters, then carousel, dots, 'or…', CTA, gallery heading. */
@@ -51,14 +56,14 @@ export function HomeScreen() {
                 items={featured}
                 index={index}
                 onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
-                renderItem={(w) => <WiggleTile id={w.wiggleId!} size={170} />}
+                renderItem={(w) => <WiggleTile id={w.wiggleId!} width={170} />}
               />
             ) : (
               <Carousel3D
                 items={featured}
                 index={index}
                 onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
-                renderItem={(w) => <WiggleTile id={w.wiggleId!} size={170} />}
+                renderItem={(w) => <WiggleTile id={w.wiggleId!} width={170} />}
               />
             )}
           </Rise>
@@ -94,16 +99,30 @@ export function HomeScreen() {
         {/* Gallery grid, peeks out under the blur */}
         <section className="px-5 pt-4 pb-40">
           <h2 className="font-display pb-5 text-[24px] leading-tight font-semibold tracking-tight"><RiseText text="Ready-made widgets" delay={0.7} /></h2>
-          <Rise delay={0.8} className="grid grid-cols-2 gap-4">
-            {examples.map((w) => (
-              <button
-                key={w.id}
-                onClick={() => dispatch({ type: 'openChat', widget: w })}
-                className="flex aspect-square items-center justify-center transition-transform active:scale-[0.97]"
-              >
-                <WiggleTile id={w.wiggleId!} size={167} />
-              </button>
-            ))}
+          {/* Masonry (2 columns): small widgets take one column, wide and large ones span both */}
+          <Rise delay={0.8}>
+            <Masonry
+              width={GALLERY_W}
+              gap={GALLERY_GAP}
+              items={examples.map((w) => {
+                const wide = w.size !== 'S'
+                const colW = (GALLERY_W - GALLERY_GAP) / 2
+                const height = w.size === 'S' ? colW : w.size === 'M' ? GALLERY_W / 2 : GALLERY_W
+                return {
+                  key: w.id,
+                  span: wide ? 'all' : 1,
+                  height,
+                  node: (
+                    <button
+                      onClick={() => dispatch({ type: 'openChat', widget: w })}
+                      className="block transition-transform active:scale-[0.97]"
+                    >
+                      <WiggleTile id={w.wiggleId!} width={wide ? GALLERY_W : colW} />
+                    </button>
+                  ),
+                }
+              })}
+            />
           </Rise>
         </section>
       </div>

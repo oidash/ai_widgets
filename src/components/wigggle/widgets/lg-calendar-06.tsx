@@ -1,0 +1,77 @@
+
+import { cn } from "@/lib/utils";
+import { PlusIcon } from "lucide-react";
+
+import { Badge } from "@/components/wigggle/ui/badge";
+import { Button } from "@/components/wigggle/ui/button";
+import { Text } from "@/components/wigggle/ui/text";
+import {
+  Widget,
+  WidgetContent,
+  WidgetHeader,
+  WidgetTitle,
+} from "@/components/wigggle/widget";
+
+const now = new Date();
+
+const dayName = now.toLocaleDateString("en-US", { weekday: "long" });
+const monthName = now.toLocaleDateString("en-US", { month: "long" });
+const date = now.getDate();
+
+const events = [
+  {
+    category: "home",
+    color: "border-vercel-blue",
+    time: "9:00 - 10:00 AM",
+    title: "Apartment cleaning",
+  },
+  {
+    category: "sport",
+    color: "border-productive",
+    time: "11:00 AM - 1:00 PM",
+    title: "Pickleball",
+  },
+  {
+    category: "work",
+    color: "border-vercel-yellow",
+    time: "1:45 - 3:45 PM",
+    title: "Design New Widgets",
+  },
+];
+
+const WidgetDemo = () => (
+  <Widget size="lg" className="gap-3">
+    <WidgetHeader className="items-center justify-between gap-4">
+      <div className="flex space-x-4">
+        <WidgetTitle className="text-6xl">{date}</WidgetTitle>
+        <div className="flex h-full flex-col items-start justify-between py-1">
+          <Text size="xl">{dayName}</Text>
+          <Text variant="muted-foreground">{monthName}</Text>
+        </div>
+      </div>
+      <Button variant="outline" size="sm">
+        <PlusIcon />
+        Add Event
+      </Button>
+    </WidgetHeader>
+
+    <WidgetContent className="flex-col items-center justify-start gap-4">
+      {events.map((event) => (
+        <div
+          key={event.title}
+          className="flex w-full items-center justify-between"
+        >
+          <div className={cn(event.color, "space-y-0.5 border-l-4 ps-3")}>
+            <Text>{event.title}</Text>
+            <Text size="sm" variant="muted-foreground">
+              {event.time}
+            </Text>
+          </div>
+          <Badge variant="secondary">{event.category}</Badge>
+        </div>
+      ))}
+    </WidgetContent>
+  </Widget>
+);
+
+export default WidgetDemo;

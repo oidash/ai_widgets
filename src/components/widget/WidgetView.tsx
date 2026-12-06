@@ -28,7 +28,7 @@ export function WidgetView({ spec, scale = 1, busy = false, className, onClick }
           style={{ width: w, height: h, transform: `scale(${scale})` }}
           className={cn('absolute top-0 left-0 flex origin-top-left items-center justify-center transition-transform duration-500 ease-ios', busy && 'animate-pulse', onClick && 'cursor-pointer')}
         >
-          <WiggleTile id={spec.wiggleId} size={Math.min(w, h)} />
+          <WiggleTile id={spec.wiggleId} fit={{ w, h }} />
         </div>
       </div>
     )
