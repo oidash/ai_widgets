@@ -33,7 +33,8 @@ const TITLE = 'Make a widget that’s fully yours'
  * fade-in that starts after the title has landed, in order: widgets (carousel + dots) → CTA → gallery.
  */
 const TITLE_DONE = riseEnd(TITLE) + RISE_DURATION
-const ENTER = { widgets: TITLE_DONE + 0.1, cta: TITLE_DONE + 0.45, gallery: TITLE_DONE + 0.8 }
+/** Steps overlap on the timeline: widgets start while the last letters are still landing, then 0.15s apart */
+const ENTER = { widgets: TITLE_DONE - 0.35, cta: TITLE_DONE - 0.2, gallery: TITLE_DONE - 0.05 }
 let visited = false
 
 export function HomeScreen() {

@@ -57,7 +57,9 @@ export function Rise({ delay = 0, skip = false, className, children }: { delay?:
 export const riseEnd = (text: string, delay = 0) => delay + text.replace(/ /g, '').length * RISE_STAGGER
 
 /** Plain fade-in (opacity only) for everything that isn't the title. `delay` in seconds. */
-export const FADE_DURATION = 0.6
+/** Long, soft fade: slow start and a long gentle tail so the steps overlap smoothly */
+export const FADE_DURATION = 1.1
+export const FADE_EASE = [0.4, 0, 0.2, 1] as const
 export function Fade({ delay = 0, skip = false, className, children }: { delay?: number; skip?: boolean; className?: string; children: ReactNode }) {
   if (skip) return <div className={className}>{children}</div>
   return (
@@ -65,7 +67,7 @@ export function Fade({ delay = 0, skip = false, className, children }: { delay?:
       className={cn(className)}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: FADE_DURATION, ease: 'easeOut', delay }}
+      transition={{ duration: FADE_DURATION, ease: FADE_EASE, delay }}
     >
       {children}
     </motion.div>
