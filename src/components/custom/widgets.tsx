@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowUpRight, CalendarClock, CreditCard, Fan, House, MessageCircle, Pencil, Phone, Play, Plus, Power, Settings, Sparkles, TrendingUp, Video, Wifi, Waves } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import photo from '@/assets/widgets/photo.jpg'
@@ -6,6 +6,7 @@ import meetingPhoto from '@/assets/widgets/meeting-photo.jpg'
 import coverMain from '@/assets/widgets/cover-main.jpg'
 import coverLeft from '@/assets/widgets/cover-left.jpg'
 import coverRight from '@/assets/widgets/cover-right.jpg'
+import sea from '@/assets/widgets/sea.jpg'
 import pod1 from '@/assets/widgets/pod-1.jpg'
 import pod2 from '@/assets/widgets/pod-2.jpg'
 import pod3 from '@/assets/widgets/pod-3.jpg'
@@ -232,6 +233,27 @@ function Balance() {
   )
 }
 
+/** Sea photo (Unsplash) with the live time in big digits on the sky */
+function SeaClock() {
+  const fmt = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  const [time, setTime] = useState(fmt)
+  useEffect(() => {
+    const t = setInterval(() => setTime(fmt()), 10_000)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <Surface>
+      <img src={sea} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+      <div
+        className="absolute inset-x-0 text-center text-[54px] leading-none font-semibold tracking-[-0.03em] tabular-nums [text-shadow:0_2px_12px_rgba(0,60,100,0.25)]"
+        style={{ top: PAD + 2 }}
+      >
+        {time}
+      </div>
+    </Surface>
+  )
+}
+
 /* ---------------- medium ---------------- */
 
 function Queue() {
@@ -421,6 +443,7 @@ export const CUSTOM_WIDGETS: CustomWidgetDef[] = [
   { id: 'meeting', size: 'S', title: 'Meeting', Component: Meeting },
   { id: 'contact', size: 'S', title: 'Contact', Component: Contact },
   { id: 'balance', size: 'S', title: 'Balance', Component: Balance },
+  { id: 'sea', size: 'S', title: 'Sea clock', Component: SeaClock },
   { id: 'queue', size: 'M', title: 'Podcasts', Component: Queue },
   { id: 'thermostat', size: 'M', title: 'Thermostat', Component: Thermostat },
   { id: 'home', size: 'M', title: 'Home', Component: HomeStatus },
