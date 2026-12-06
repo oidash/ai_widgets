@@ -62,7 +62,7 @@ export function WidgetStage({ spec, scale, busy, empty = false, floating = false
           <AnimatePresence initial={false}>
             {glass ? (
               <motion.div key="glass" className="absolute inset-0" exit={{ opacity: 0, transition: { duration: 0.35 } }}>
-                <GlassFace {...tilt} radius={FLOAT.radius} label={busy ? '' : undefined} blinking={busy} />
+                <GlassFace {...tilt} radius={FLOAT.radius} label={busy ? 'Building your widget…' : undefined} blinking={busy} />
               </motion.div>
             ) : (
               <motion.div key={`widget-${rev}`} className="absolute inset-0 grid place-items-center" {...WIDGET_IN} {...WIDGET_OUT}>
