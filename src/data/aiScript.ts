@@ -26,8 +26,8 @@ export interface Rule {
 
 /**
  * The demo scenario (Daria, 2026-12-07). These are the only widgets the prototype builds:
- *   1. "Make a weather widget"   → Bangkok weather, medium, 7-day forecast, blue sky + soft cloud
- *   2. "Add a photo of my dog"   → iOS photo-access alert → the dog becomes the background
+ *   1. "Make a weather widget"   → location drawer → Bangkok weather, medium, 7-day forecast, blue sky + soft cloud
+ *   2. "Add a photo of my dog"   → photo-access drawer → the dog becomes the background
  *   3. "Make the text brighter"  → all text turns bright
  * Anything else gets a friendly nudge towards the next step (see fallbackFor).
  */
@@ -41,8 +41,14 @@ export const rules: Rule[] = [
   {
     id: 'weather',
     test: /weather|погод/i,
+    permission: 'location',
     reply: (s) => ({
       text: 'Here’s the weather in Bangkok with a 7-day forecast.',
+      patch: { kind: 'weather', title: 'Weather', size: 'M', background: '#2F80ED', options: { city: 'Bangkok' }, customId: undefined, wiggleId: undefined, id: s.id },
+      suggestions: [STEP.photo],
+    }),
+    denied: (s) => ({
+      text: 'No problem. I’ll show Bangkok, and you can change the city any time.',
       patch: { kind: 'weather', title: 'Weather', size: 'M', background: '#2F80ED', options: { city: 'Bangkok' }, customId: undefined, wiggleId: undefined, id: s.id },
       suggestions: [STEP.photo],
     }),

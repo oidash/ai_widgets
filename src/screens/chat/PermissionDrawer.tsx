@@ -18,13 +18,14 @@ export function PermissionDrawer({ ask, onAnswer }: { ask?: Permission; onAnswer
   const copy = ask ? permissionCopy[ask] : undefined
   return (
     <Drawer open={!!ask} onOpenChange={(open) => { if (!open && ask) onAnswer(false) }} container={container}>
-      <DrawerContent className="rounded-t-[38px]!">
-        <DrawerHeader className="items-center pt-6 text-center">
+      {/* Floating sheet: 8pt from the sides and the bottom, corners concentric with the screen */}
+      <DrawerContent className="!inset-x-2 !bottom-2 !rounded-[44px] !border-0 shadow-[0_10px_40px_rgba(0,0,0,0.18)]">
+        <DrawerHeader className="items-center pt-4 text-center">
           {ask && ART[ask] && <img src={ART[ask]} alt="" className="mb-2 size-[120px] object-contain" />}
           <DrawerTitle className="font-display text-[22px]">{copy?.title}</DrawerTitle>
           <DrawerDescription className="text-[15px]">{copy?.text}</DrawerDescription>
         </DrawerHeader>
-        <DrawerFooter className="pb-[calc(var(--safe-bottom)+8px)]">
+        <DrawerFooter className="pb-6">
           <Button size="lg" className="h-[52px] rounded-2xl text-[17px]" onClick={() => onAnswer(true)}>Allow</Button>
           <Button size="lg" variant="ghost" className="h-[52px] rounded-2xl text-[17px]" onClick={() => onAnswer(false)}>Don’t Allow</Button>
         </DrawerFooter>
