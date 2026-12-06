@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowUp, Sparkles } from 'lucide-react'
+import { ArrowUp, Mic, Plus, Sparkles } from 'lucide-react'
 import { Suggestion, Suggestions } from '@/components/ai-elements/suggestion'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group'
 import { cn } from '@/lib/utils'
@@ -17,7 +17,7 @@ export interface ChatInputHandle {
 }
 
 /**
- * AI Elements Suggestions row + shadcn InputGroup (textarea + round send button).
+ * AI Elements Suggestions row + shadcn InputGroup: text on top, tools row below (+ left, mic and send right).
  * inputMode="none": the phone's own keyboard stays hidden, the drawn iOS keyboard (IOSKeyboard) types instead;
  * a hardware keyboard still works. Enter sends, Shift+Enter = new line.
  * The field sits in a shell that shares its layoutId with the Home "Generate widget" button,
@@ -72,7 +72,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
       </Suggestions>
       <div className="px-4">
         <motion.div layoutId={PROMPT_LAYOUT_ID} transition={MORPH} style={{ borderRadius: 24 }} className="relative">
-          <InputGroup className="rounded-[24px] border-black/[0.06] bg-background shadow-[0_4px_20px_rgba(0,0,0,0.06)] has-[[data-slot=input-group-control]:focus-visible]:border-black/10 has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+          <InputGroup className="rounded-[26px] border-black/[0.06] bg-background shadow-[0_4px_20px_rgba(0,0,0,0.06)] has-[[data-slot=input-group-control]:focus-visible]:border-black/10 has-[[data-slot=input-group-control]:focus-visible]:ring-0">
             <InputGroupTextarea
               ref={area}
               rows={1}
@@ -86,20 +86,41 @@ export const ChatInput = forwardRef<ChatInputHandle, {
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(text) }
               }}
-              className="max-h-32 min-h-0 py-[13px] pl-4 text-[16px] leading-[22px] md:text-[16px]"
+              className="max-h-32 min-h-0 px-4 pt-3 pb-1 text-[16px] leading-[22px] md:text-[16px]"
             />
-            <InputGroupAddon align="inline-end" className="self-end pb-[7px]">
+            {/* Tools row under the text: add on the left, voice + send on the right */}
+            <InputGroupAddon align="block-end" className="justify-between px-2.5 pt-0 pb-2.5">
               <InputGroupButton
                 size="icon-sm"
-                variant="default"
-                aria-label="Send"
-                disabled={!canSend}
+                variant="ghost"
+                aria-label="Add photo or file"
                 onPointerDown={(e) => e.preventDefault()}
-                onClick={() => submit(text)}
-                className={cn('size-8 rounded-full transition-opacity', !canSend && 'opacity-25')}
+                className="size-8 rounded-full text-foreground/70 hover:bg-muted"
               >
-                <ArrowUp className="size-[18px]" strokeWidth={2.4} />
+                <Plus className="size-5" strokeWidth={2} />
               </InputGroupButton>
+              <div className="flex items-center gap-1">
+                <InputGroupButton
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label="Voice input"
+                  onPointerDown={(e) => e.preventDefault()}
+                  className="size-8 rounded-full text-foreground/70 hover:bg-muted"
+                >
+                  <Mic className="size-[19px]" strokeWidth={2} />
+                </InputGroupButton>
+                <InputGroupButton
+                  size="icon-sm"
+                  variant="default"
+                  aria-label="Send"
+                  disabled={!canSend}
+                  onPointerDown={(e) => e.preventDefault()}
+                  onClick={() => submit(text)}
+                  className={cn('size-8 rounded-full transition-opacity', !canSend && 'opacity-25')}
+                >
+                  <ArrowUp className="size-[18px]" strokeWidth={2.4} />
+                </InputGroupButton>
+              </div>
             </InputGroupAddon>
           </InputGroup>
           {/* The button's look fades away once it has landed */}
