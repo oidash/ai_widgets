@@ -18,9 +18,10 @@ const BLUR_TAIL = 150
 export const panelHeight = (ready: boolean, floating: boolean) =>
   floating ? (ready ? PANEL_FLOAT_READY : PANEL_EMPTY) : PANEL_COLLAPSED
 
-/** Generate flow and every horizontal (M) widget put the widget on the big floating card (Daria): the quote,
- *  the wide ready-made ones, and any widget once it has become the weather widget. Square ones stay compact. */
-export const isFloating = (mode: 'create' | 'edit', size: string) => mode === 'create' || size === 'M'
+/** Every chat puts the widget on the big floating card (Daria, 2026-12-07): Generate, the quote and any other
+ *  picked widget. Square widgets sit at the card's full height, centred. The compact top is kept for reference. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const isFloating = (_mode: 'create' | 'edit', _size: string) => true
 
 /** Widget fits these boxes; expanded = scale up only */
 const fit = (size: keyof typeof WIDGET_SIZE, maxW: number, maxH: number, maxScale: number) =>
