@@ -1,30 +1,19 @@
 import type { WidgetSpec } from './types'
+import { shuffledWidgets } from '@/components/wigggle/registry'
 
-/**
- * Mock content for Home. Placeholders for now; later threads fill real visuals.
- * `featured` = 3D carousel, exactly 5 cards (front one is selected), `examples` = grid below.
- */
-export const featured: WidgetSpec[] = [
-  { id: 'f-weather', kind: 'weather', title: 'Погода', size: 'S',
-    background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { temp: 3 } },
-  { id: 'f-calendar', kind: 'calendar', title: 'Календарь', size: 'S',
-    background: 'linear-gradient(180deg,#ff6b6b,#ff9f80)', options: {} },
-  { id: 'f-steps', kind: 'steps', title: 'Шаги', size: 'S',
-    background: 'linear-gradient(180deg,#34c759,#30b0c7)', options: { steps: 6840 } },
-  { id: 'f-photo', kind: 'photo', title: 'Фото дня', size: 'S',
-    background: 'linear-gradient(180deg,#af52de,#ff7eb3)', options: {} },
-  { id: 'f-quote', kind: 'quote', title: 'Цитата', size: 'S',
-    background: 'linear-gradient(180deg,#1c1c1e,#48484a)', options: {} },
-]
+/** Home content. Real widgets from wigggle-ui (MIT), shuffled per load. */
+const KIND: Record<string, WidgetSpec['kind']> = { calendar: 'calendar', clock: 'blank', dashboard: 'steps', media: 'photo', productivity: 'blank', sale: 'blank', stock: 'blank' }
+const TITLE: Record<string, string> = { calendar: 'Календарь', clock: 'Часы', dashboard: 'Активность', media: 'Медиа', productivity: 'Продуктивность', sale: 'Покупки', stock: 'Акции' }
 
-export const examples: WidgetSpec[] = [
-  { id: 'e-quote', kind: 'quote', title: 'Цитата дня', size: 'S', background: 'linear-gradient(135deg,#1c1c1e,#3a3a3c)', options: {} },
-  { id: 'e-battery', kind: 'battery', title: 'Батарея', size: 'S', background: 'linear-gradient(135deg,#30d158,#0a84ff)', options: {} },
-  { id: 'e-blank-1', kind: 'blank', title: 'Пример', size: 'S', background: 'linear-gradient(135deg,#ffd60a,#ff9f0a)', options: {} },
-  { id: 'e-blank-2', kind: 'blank', title: 'Пример', size: 'S', background: 'linear-gradient(135deg,#64d2ff,#5e5ce6)', options: {} },
-  { id: 'e-blank-3', kind: 'blank', title: 'Пример', size: 'S', background: 'linear-gradient(135deg,#ff375f,#bf5af2)', options: {} },
-  { id: 'e-blank-4', kind: 'blank', title: 'Пример', size: 'S', background: 'linear-gradient(135deg,#8e8e93,#48484a)', options: {} },
-]
+const fromWiggle = (wid: string): WidgetSpec => {
+  const cat = wid.replace(/-\d+$/, '')
+  return { id: `wg-${wid}`, wiggleId: wid, kind: KIND[cat] ?? 'blank', title: TITLE[cat] ?? 'Виджет', size: 'S', background: '#ffffff', options: {} }
+}
+
+/** wigggle-ui widgets in random order (new order on every page load): first 5 → carousel, rest → grid */
+const shuffled = shuffledWidgets.map((w) => fromWiggle(w.id))
+export const featured: WidgetSpec[] = shuffled.slice(0, 5)
+export const examples: WidgetSpec[] = shuffled.slice(5)
 
 export const allTemplates = [...featured, ...examples]
 

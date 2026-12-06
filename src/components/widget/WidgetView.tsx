@@ -1,5 +1,6 @@
 import type { WidgetSpec } from '@/data/types'
 import { cn } from '@/lib/utils'
+import { WiggleTile } from '@/components/wigggle/WiggleTile'
 
 /** Real iOS widget sizes in points */
 export const WIDGET_SIZE = { S: { w: 170, h: 170 }, M: { w: 364, h: 170 }, L: { w: 364, h: 382 } } as const
@@ -17,6 +18,21 @@ export function WidgetView({ spec, scale = 1, busy = false, className, onClick }
   onClick?: () => void
 }) {
   const { w, h } = WIDGET_SIZE[spec.size]
+  if (spec.wiggleId) {
+    // Real widget from wigggle-ui (square), centred in the iOS size box
+    return (
+      <div style={{ width: w * scale, height: h * scale }} className={cn('relative shrink-0 transition-[width,height] duration-500 ease-ios', className)}>
+        <div
+          role={onClick ? 'button' : undefined}
+          onClick={onClick}
+          style={{ width: w, height: h, transform: `scale(${scale})` }}
+          className={cn('absolute top-0 left-0 flex origin-top-left items-center justify-center transition-transform duration-500 ease-ios', busy && 'animate-pulse', onClick && 'cursor-pointer')}
+        >
+          <WiggleTile id={spec.wiggleId} size={Math.min(w, h)} />
+        </div>
+      </div>
+    )
+  }
   return (
     <div style={{ width: w * scale, height: h * scale }} className={cn('relative shrink-0 transition-[width,height] duration-500 ease-ios', className)}>
       <div

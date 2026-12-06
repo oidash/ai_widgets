@@ -6,12 +6,12 @@ import { motion } from 'motion/react'
 import { MORPH, PROMPT_LAYOUT_ID } from '@/screens/chat/ChatInput'
 import { CarouselDots } from '@/components/ui/carousel-dots'
 import { ProgressiveBlur } from '@/components/ProgressiveBlur'
-import { cn } from '@/lib/utils'
+import { WiggleTile } from '@/components/wigggle/WiggleTile'
 
 /**
  * Screen 1. Everything centred: title + subtitle → 3D carousel of 5 cards (front = selected)
  * → pagination dots → CTA "Generate widget". The gallery grid sits below and peeks out from under the white
- * blur at the bottom; scrolling up reveals it. Cards are placeholders, widgets come later.
+ * blur at the bottom; scrolling up reveals it. Cards and grid are wigggle-ui widgets in random order.
  */
 export function HomeScreen() {
   const { state, dispatch } = useApp()
@@ -35,15 +35,8 @@ export function HomeScreen() {
             index={index}
             onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
             renderItem={(w) => (
-              <div
-                className={cn(
-                  'flex size-full flex-col items-center justify-center rounded-[28px] text-[15px] font-semibold text-white shadow-[0_18px_30px_-14px_rgba(0,0,0,0.35)]',
-                  'transition-[box-shadow] duration-500',
-        
-                )}
-                style={{ background: w.background }}
-              >
-                {w.title}
+              <div className="rounded-3xl shadow-[0_18px_30px_-14px_rgba(0,0,0,0.25)]">
+                <WiggleTile id={w.wiggleId!} size={170} />
               </div>
             )}
           />
@@ -79,10 +72,9 @@ export function HomeScreen() {
               <button
                 key={w.id}
                 onClick={() => dispatch({ type: 'openChat', widget: w })}
-                className="flex aspect-square items-center justify-center rounded-[22px] p-4 text-center text-[15px] font-semibold text-white shadow-sm active:opacity-90"
-                style={{ background: w.background }}
+                className="flex aspect-square items-center justify-center transition-transform active:scale-[0.97]"
               >
-                {w.title}
+                <WiggleTile id={w.wiggleId!} size={167} />
               </button>
             ))}
           </div>

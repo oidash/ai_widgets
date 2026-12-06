@@ -39,6 +39,7 @@ src/
     ui/                 shadcn/ui (button, drawer, input-group, card, scroll-area, ...) — copied from registry, edit freely
     ai-elements/        AI Elements: suggestion, conversation
     goodui/             goodui chat-composer + model-picker (MIT, goodui.dev); helpers in lib/goodui-*
+    wigggle/            wigggle-ui widgets (MIT, github.com/wigggle-ui/ui): 35 small widgets in widgets/, their ui kit in ui/, registry.ts (random order per load), WiggleTile (scaled, non-interactive)
     widget/WidgetView   widget at real iOS sizes (S/M/L), placeholder content, scale prop
     PhoneFrame          device frame; drawers portal into the phone screen (usePhoneScreen)
     StatusBar           static 9:41 status bar
@@ -58,7 +59,7 @@ src/
 | Task | Files |
 |---|---|
 | Theme (colors, radius, font) | `src/index.css` |
-| Home content / layout | `data/templates.ts`, `screens/HomeScreen.tsx` |
+| Home content / layout (which widgets, order) | `data/templates.ts`, `components/wigggle/registry.ts`, `screens/HomeScreen.tsx` |
 | Widget look per kind / generation reveal | `components/widget/WidgetView.tsx` |
 | AI replies, prompts, permissions | `data/aiScript.ts`, `app/useChat.ts` |
 | Expand/collapse behaviour, scale | `screens/chat/WidgetPanel.tsx` |

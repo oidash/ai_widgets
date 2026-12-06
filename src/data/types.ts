@@ -10,6 +10,8 @@ export interface WidgetSpec {
   background: string
   /** Extra kind-specific options (forecastDays, photo, city...) */
   options: Record<string, unknown>
+  /** If set, render this wigggle-ui widget (see components/wigggle/registry) instead of the placeholder */
+  wiggleId?: string
 }
 
 /** System permissions the scripted AI can ask for (shown in a bottom drawer). */
