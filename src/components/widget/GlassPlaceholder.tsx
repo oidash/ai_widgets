@@ -1,4 +1,5 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
+import { BorderBeam } from 'border-beam'
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform, useAnimationFrame, useReducedMotion, type MotionValue } from 'motion/react'
 
 /**
@@ -90,8 +91,9 @@ export function GlassFace({ rotateX, rotateY, radius, label = 'Your widget will 
   const lx = useTransform(() => 50 + rotateY.get() * 2.6)
   const ly = useTransform(() => 35 - rotateX.get() * 2.6)
   const glare = useMotionTemplate`radial-gradient(farthest-corner circle at ${lx}% ${ly}%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.25) 28%, rgba(255,255,255,0) 60%)`
-  const holoPos = useMotionTemplate`${useTransform(() => 50 + rotateY.get() * 6)}% 50%`
   return (
+    // Edge glow = the chat input's Border beam, so the card and the field share one effect
+    <BorderBeam size="md" theme="light" colorVariant="colorful" borderRadius={radius} className="absolute inset-0" style={{ position: 'absolute' }}>
     <motion.div
       aria-label={label}
       animate={blinking ? { opacity: [1, 0.45, 1] } : { opacity: 1 }}
@@ -99,12 +101,8 @@ export function GlassFace({ rotateX, rotateY, radius, label = 'Your widget will 
       style={{ borderRadius: radius }}
       className="absolute inset-0 overflow-hidden bg-white/40 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_0_0_1px_rgba(255,255,255,0.7),inset_0_-1px_0_rgba(0,0,0,0.04),0_18px_40px_-12px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.05)]"
     >
-      {/* Faint holographic film that slides with the tilt */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-overlay"
-        style={{ background: 'linear-gradient(115deg,#ff7eb3,#ffd36e,#7cf7c8,#6ec3ff,#c18bff,#ff7eb3) 0 0 / 400% 100%', backgroundPosition: holoPos }}
-      />
+      {/* Organic shimmer: soft wavy colour bands drifting across the glass (instead of the holographic film) */}
+      <OrganicShimmer />
       {/* Light reflection */}
       <motion.div aria-hidden className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{ backgroundImage: glare }} />
       {/* Occasional sweeping glint */}
@@ -120,5 +118,15 @@ export function GlassFace({ rotateX, rotateY, radius, label = 'Your widget will 
         </span>
       </div>
     </motion.div>
+    </BorderBeam>
   )
+}
+
+/**
+ * Organic shimmer (look after transitions.dev "Organic shimmer": wavy shimmer + edge glow; own implementation):
+ * a soft pastel spectrum band, heavily blurred with rounded ends, drifts diagonally across the card while it
+ * slowly swells and bends (keyframes in index.css), so it reads as a breathing wave rather than a straight bar.
+ */
+function OrganicShimmer() {
+  return <div aria-hidden className="organic-shimmer pointer-events-none absolute -inset-y-10 left-0 w-[70%] rounded-[45%] opacity-[0.45] blur-[14px]" />
 }
