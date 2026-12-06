@@ -1,16 +1,20 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { animate, motion, useMotionTemplate, useMotionValue, useTransform, type MotionValue, type PanInfo } from 'motion/react'
 import { cn } from '@/lib/utils'
 
 /**
  * "Wiggling cards" carousel, after Watermelon UI's wiggling-cards (ui.watermelon.sh/animated-components/wiggling-cards):
  * a flat row of cards; while it moves, each card tilts ±10°, blurs and fades by its distance from the centre,
- * so only the front card is fully visible. Drag/swipe or flick to go to the next card (no looping).
+ * so only the front card is fully visible. Drag/swipe or flick to go to the next card; loops endlessly both ways.
  * Same outer size as Carousel3D (card + 30px above and below), so the home layout stays put.
  */
 const DRAG_BUFFER = 60
 const VELOCITY_THRESHOLD = 500
 const SPRING = { type: 'spring', stiffness: 300, damping: 40 } as const
+
+/** Infinite loop: the items are repeated COPIES times and the row quietly re-centres on the middle copy */
+const COPIES = 5
+const MID = Math.floor(COPIES / 2)
 
 export function WigglingCarousel<T>({ items, renderItem, index, onChange, cardWidth = 170, cardHeight = 170, gap = 40, widthOf, className }: {
   items: T[]
@@ -24,27 +28,53 @@ export function WigglingCarousel<T>({ items, renderItem, index, onChange, cardWi
   widthOf?: (item: T, i: number) => number
   className?: string
 }) {
-  const widths = items.map((it, i) => widthOf?.(it, i) ?? cardWidth)
-  // Centre of each card along the row; the row is shifted so the active card's centre sits mid-screen
-  const centres = widths.map((w, i) => widths.slice(0, i).reduce((a, b) => a + b + gap, 0) + w / 2)
-  const target = (i: number) => -centres[i]
-  const x = useMotionValue(target(index))
-  const key = widths.join(',')
+  const n = items.length
+  const baseWidths = items.map((it, i) => widthOf?.(it, i) ?? cardWidth)
+  const widths = Array.from({ length: n * COPIES }, (_, v) => baseWidths[v % n])
+  // Centre of each (virtual) card along the row; the row is shifted so the active card's centre sits mid-screen
+  const centres: number[] = []
+  widths.reduce((left, w) => (centres.push(left + w / 2), left + w + gap), 0)
+  const target = (v: number) => -centres[v]
 
-  // Index changed from outside (dots) or after a drag: spring to that card
+  // v = virtual position in the repeated row; the logical index is v % n
+  const vRef = useRef(MID * n + index)
+  const x = useMotionValue(target(vRef.current))
+  const anim = useRef<ReturnType<typeof animate> | null>(null)
+
+  const goTo = (v: number) => {
+    vRef.current = v
+    anim.current?.stop()
+    anim.current = animate(x, target(v), {
+      ...SPRING,
+      onComplete: () => {
+        // Drifted off the middle copy: jump to the same card there (looks identical), so scrolling never ends
+        if (Math.floor(vRef.current / n) !== MID) {
+          vRef.current = MID * n + (vRef.current % n)
+          x.set(target(vRef.current))
+        }
+      },
+    })
+  }
+
+  // Index changed from outside (dots): go the short way round to that card
   useEffect(() => {
-    const c = animate(x, target(index), SPRING)
-    return () => c.stop()
+    const cur = vRef.current
+    if (cur % n === index) return
+    let v = cur - (cur % n) + index
+    if (v - cur > n / 2) v -= n
+    else if (cur - v > n / 2) v += n
+    goTo(v)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, key, x])
+  }, [index, n])
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const { offset, velocity } = info
-    let next = index
-    if (offset.x < -DRAG_BUFFER || velocity.x < -VELOCITY_THRESHOLD) next = Math.min(index + 1, items.length - 1)
-    else if (offset.x > DRAG_BUFFER || velocity.x > VELOCITY_THRESHOLD) next = Math.max(index - 1, 0)
-    if (next !== index) onChange(next)
-    else animate(x, target(index), SPRING)
+    let v = vRef.current
+    if (offset.x < -DRAG_BUFFER || velocity.x < -VELOCITY_THRESHOLD) v += 1
+    else if (offset.x > DRAG_BUFFER || velocity.x > VELOCITY_THRESHOLD) v -= 1
+    v = Math.max(0, Math.min(widths.length - 1, v))
+    goTo(v)
+    if (v % n !== index) onChange(v % n)
   }
 
   return (
@@ -53,14 +83,13 @@ export function WigglingCarousel<T>({ items, renderItem, index, onChange, cardWi
         <motion.div
           className="flex w-max touch-pan-y cursor-grab active:cursor-grabbing"
           drag="x"
-          dragConstraints={{ left: target(items.length - 1), right: target(0) }}
-          dragElastic={0.2}
+          dragMomentum={false}
           style={{ x, gap, perspective: 1000 }}
           onDragEnd={onDragEnd}
         >
-          {items.map((item, i) => (
-            <WiggleCard key={i} centre={centres[i]} x={x} cardWidth={widths[i]} falloff={cardWidth} cardHeight={cardHeight} onTap={() => i !== index && onChange(i)}>
-              {renderItem(item, i, i === index)}
+          {widths.map((w, v) => (
+            <WiggleCard key={v} centre={centres[v]} x={x} cardWidth={w} falloff={cardWidth} cardHeight={cardHeight} onTap={() => v !== vRef.current && (goTo(v), onChange(v % n))}>
+              {renderItem(items[v % n], v % n, v % n === index)}
             </WiggleCard>
           ))}
         </motion.div>

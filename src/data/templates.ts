@@ -18,12 +18,12 @@ const fromCustom = (w: CustomWidgetDef): WidgetSpec => ({
   id: `cw-${w.id}`, customId: w.id, kind: 'blank', title: w.title, size: w.size, background: '#ffffff', options: {},
 })
 
-/** Carousel is fixed (Daria 2026-12-06): quote → music → leaves clock → meeting → calendar */
-const CAROUSEL_IDS = ['quote', 'music', 'leaves', 'meeting', 'calendar']
+/** Carousel is fixed (Daria 2026-12-07): leaves clock first, then quote → music → meeting → calendar; loops endlessly */
+const CAROUSEL_IDS = ['leaves', 'quote', 'music', 'meeting', 'calendar']
 const carousel = CAROUSEL_IDS.map((id) => CUSTOM_WIDGETS.find((w) => w.id === id)!)
 export const featured: WidgetSpec[] = carousel.map(fromCustom)
 export const examples: WidgetSpec[] = shuffle(CUSTOM_WIDGETS.filter((w) => !carousel.includes(w))).map(fromCustom)
-/** Carousel starts on the first card (the quote) */
+/** Carousel starts on the first card (the leaves clock) */
 export const FEATURED_START = 0
 
 export const allTemplates = [...featured, ...examples]
