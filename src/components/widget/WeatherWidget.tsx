@@ -43,7 +43,7 @@ export function WeatherWidget({ spec }: { spec: WidgetSpec }) {
 
       {/* Dog photo, frosted towards the bottom */}
       <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: photo ? 1 : 0 }}>
-        <img src={dogPhoto} alt="" className="absolute inset-0 size-full object-cover" style={{ objectPosition: '50% 74%' }} />
+        <img src={dogPhoto} alt="" className="absolute inset-0 size-full object-cover" style={{ objectPosition: '50% 30%' }} />
         <BottomBlur />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.38)_0%,rgba(0,0,0,0)_45%,rgba(0,0,0,0.22)_100%)]" />
       </div>
@@ -88,10 +88,10 @@ function Modern() {
     <div className="flex h-full flex-col justify-between">
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-[13px] leading-none font-medium opacity-90">Monday, Dec 7 · Bangkok</div>
-          <div className="mt-2 flex items-start leading-none">
-            <span className="text-[52px] font-semibold tracking-[-0.04em]">32°</span>
-            <span className="mt-[10px] ml-0.5 text-[26px] font-extralight">C</span>
+          <div className="flex items-center gap-1 text-[15px] leading-none font-semibold">Bangkok <PinArrow /></div>
+          <div className="-mt-0.5 -ml-1 flex items-start leading-[0.82]">
+            <span className="text-[104px] font-semibold tracking-[-0.06em]">32°</span>
+            <span className="mt-[14px] ml-0.5 text-[44px] leading-none font-extralight">C</span>
           </div>
         </div>
         <div className="flex flex-col items-start gap-1.5 pt-0.5">
