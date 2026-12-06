@@ -80,7 +80,7 @@ export function WigglingCarousel<T>({ items, renderItem, index, onChange, onOpen
   }
 
   return (
-    <div className={cn('relative flex w-full items-center justify-center', className)} style={{ height: cardHeight + 60 }}>
+    <div className={cn('relative flex w-full items-center justify-center overflow-x-clip', className)} style={{ height: cardHeight + 60 }}>
       <div className="absolute top-1/2 left-1/2 -translate-y-1/2">
         <motion.div
           className="flex w-max touch-pan-y cursor-grab active:cursor-grabbing"

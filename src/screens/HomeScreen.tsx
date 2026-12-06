@@ -55,7 +55,7 @@ export function HomeScreen() {
     // screen on every side with a white background, so the blur edges sample white, never the dark bezel.
     <div className="absolute -inset-10 bg-background p-10" style={{ filter: 'opacity(1)' }}>
     <div className="relative h-full">
-      <div className="no-scrollbar h-full overflow-y-auto pt-safe-top text-center">
+      <div className="no-scrollbar h-full overflow-x-hidden overflow-y-auto overscroll-x-none pt-safe-top text-center">
         {/* First view (fixed layout tuned by Daria): title 171px from screen top, cards 317px, 'or' line 585px + CTA 615px fixed, gallery heading ~760px */}
         <div className="flex h-[746px] flex-col items-center gap-[2px] pt-[117px]">
           <header className="relative px-6">
