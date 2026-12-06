@@ -46,7 +46,7 @@ export function WidgetPanel() {
   return (
     <section
       className={cn(
-        'absolute inset-x-0 top-0 z-10 flex flex-col overflow-hidden rounded-b-[38px] bg-background shadow-[0_8px_30px_rgba(0,0,0,0.08)]',
+        'absolute inset-x-0 top-0 z-10 flex flex-col animate-in fade-in slide-in-from-top-4 duration-500 overflow-hidden rounded-b-[38px] bg-background shadow-[0_8px_30px_rgba(0,0,0,0.08)]',
         !dragging && 'transition-[height] duration-500 ease-ios',
       )}
       style={{ height }}

@@ -2,7 +2,8 @@ import { Sparkles } from 'lucide-react'
 import { useApp } from '@/app/store'
 import { examples, featured } from '@/data/templates'
 import { Carousel3D } from '@/components/Carousel3D'
-import { Button } from '@/components/ui/button'
+import { motion } from 'motion/react'
+import { MORPH, PROMPT_LAYOUT_ID } from '@/screens/chat/ChatInput'
 import { CarouselDots } from '@/components/ui/carousel-dots'
 import { ProgressiveBlur } from '@/components/ProgressiveBlur'
 import { cn } from '@/lib/utils'
@@ -55,10 +56,18 @@ export function HomeScreen() {
 
           <div className="flex w-full flex-col items-center gap-4 px-5 pt-[50px]">
             <span className="text-[13px] font-medium text-muted-foreground">or describe your own</span>
-            <Button size="lg" className="h-16 w-full rounded-full text-[18px] font-semibold" onClick={() => dispatch({ type: 'openChat', widget: selected })}>
+            {/* Morphs into the chat input on the next screen (shared layoutId, see ChatInput) */}
+            <motion.button
+              layoutId={PROMPT_LAYOUT_ID}
+              transition={MORPH}
+              style={{ borderRadius: 999, backgroundColor: '#171717' }}
+              whileTap={{ scale: 0.97 }}
+              className="flex h-16 w-full items-center justify-center gap-2 text-[18px] font-semibold text-white"
+              onClick={() => dispatch({ type: 'openChat', widget: selected })}
+            >
               <Sparkles className="size-5" />
               Generate widget
-            </Button>
+            </motion.button>
           </div>
         </div>
 

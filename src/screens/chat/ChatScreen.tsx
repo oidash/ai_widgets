@@ -17,7 +17,7 @@ export function ChatScreen() {
   return (
     <div className="absolute inset-0 bg-muted">
       <div className="absolute inset-x-0 bottom-0 flex flex-col" style={{ top: PANEL_COLLAPSED }}>
-        <Conversation className="flex-1">
+        <Conversation className="flex-1 animate-in fade-in duration-300">
           <ConversationContent className="gap-3 px-4 pt-6">
             {state.messages.length === 0 && (
               <p className="pt-6 text-center text-muted-foreground">Опишите, что показать на виджете</p>
