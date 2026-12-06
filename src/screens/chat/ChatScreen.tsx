@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useApp } from '@/app/store'
+import { CHAT_COPY, useApp } from '@/app/store'
 import { useChat } from '@/app/useChat'
 import { Conversation, ConversationContent } from '@/components/ai-elements/conversation'
 import { useStickToBottomContext } from 'use-stick-to-bottom'
@@ -88,6 +88,7 @@ export function ChatScreen() {
               onSend={send}
               onFocusChange={setFocused}
               onTextChange={setText}
+              placeholder={CHAT_COPY[state.chatMode].placeholder}
             />
           </div>
         </motion.div>

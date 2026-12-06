@@ -29,8 +29,8 @@
   --ring: oklch(0.708 0 0);
 
   /* App-specific */
-  --font-sans: "Onest Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-display: var(--font-sans); /* accent headings; same as body font */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; /* body + descriptions (Google Fonts, index.html) */
+  --font-display: "Onest Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; /* accent headings */
   --safe-top: 54px;     /* status bar + Dynamic Island */
   --safe-bottom: 34px;  /* home indicator */
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);

@@ -87,7 +87,7 @@ export function HomeScreen() {
                 style={{ borderRadius: 999, backgroundColor: '#171717' }}
                 whileTap={{ scale: 0.97 }}
                 className="flex h-16 w-full items-center justify-center gap-2 text-[18px] font-semibold text-white"
-                onClick={() => dispatch({ type: 'openChat', widget: selected })}
+                onClick={() => dispatch({ type: 'openChat', mode: 'create', widget: selected })}
               >
                 <Sparkles className="size-5" />
                 Generate widget
@@ -114,7 +114,7 @@ export function HomeScreen() {
                   height,
                   node: (
                     <button
-                      onClick={() => dispatch({ type: 'openChat', widget: w })}
+                      onClick={() => dispatch({ type: 'openChat', mode: 'edit', widget: w })}
                       className="block transition-transform active:scale-[0.97]"
                     >
                       <WiggleTile id={w.wiggleId!} width={wide ? GALLERY_W : colW} />

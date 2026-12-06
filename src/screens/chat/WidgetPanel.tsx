@@ -7,7 +7,7 @@ import { HowToBlock } from './HowToBlock'
 import { cn } from '@/lib/utils'
 
 /** Panel height when collapsed; the chat starts below it. */
-export const PANEL_COLLAPSED = 380
+export const PANEL_COLLAPSED = 211 // a quarter of the 844pt screen
 const DRAG_THRESHOLD = 60
 
 /** Widget fits these boxes; expanded = scale up only */
@@ -27,7 +27,7 @@ export function WidgetPanel() {
   const start = useRef<number | null>(null)
 
   const setExpanded = (v: boolean) => dispatch({ type: 'setExpanded', expanded: v })
-  const scale = expanded ? fit(draft.size, 350, 400, 1.7) : fit(draft.size, 280, 150, 1)
+  const scale = expanded ? fit(draft.size, 350, 400, 1.7) : fit(draft.size, 262, 124, 1)
 
   const onDown = (e: PointerEvent) => { start.current = e.clientY; (e.currentTarget as Element).setPointerCapture(e.pointerId) }
   const onMove = (e: PointerEvent) => { if (start.current !== null) setDragY(e.clientY - start.current) }
@@ -51,7 +51,8 @@ export function WidgetPanel() {
       )}
       style={{ height }}
     >
-      <nav className="flex h-11 shrink-0 items-center px-2 pt-safe-top box-content">
+      {/* Back floats top-left so the collapsed panel can spend its height on the widget */}
+      <nav className="absolute top-safe-top left-0 z-10 flex h-11 items-center px-2">
         <button
           aria-label="Back"
           onClick={() => dispatch({ type: 'goHome' })}
@@ -61,7 +62,7 @@ export function WidgetPanel() {
         </button>
       </nav>
 
-      <div className="no-scrollbar flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-5 pt-3">
+      <div className={cn('no-scrollbar flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-5', expanded ? 'pt-[calc(var(--safe-top)+52px)]' : 'pt-[calc(var(--safe-top)+4px)]')}>
         <WidgetView spec={draft} scale={scale} busy={busy} onClick={() => !expanded && setExpanded(true)} />
 
         {expanded && (

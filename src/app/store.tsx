@@ -14,6 +14,8 @@ export interface AppState {
   screen: Screen
   /** Carousel selection on Home (one is preselected) */
   selectedId: string
+  /** How the chat was opened: Generate button = build a new widget, gallery tap = change the picked one */
+  chatMode: ChatMode
   /** Widget being edited */
   draft: WidgetSpec
   messages: ChatMessage[]
@@ -32,7 +34,7 @@ export interface AppState {
 
 export type Action =
   | { type: 'select'; id: string }
-  | { type: 'openChat'; widget?: WidgetSpec }
+  | { type: 'openChat'; mode: ChatMode; widget?: WidgetSpec }
   | { type: 'goHome' }
   | { type: 'updateDraft'; patch: Partial<WidgetSpec> }
   | { type: 'addMessage'; message: ChatMessage }
@@ -46,6 +48,7 @@ export type Action =
 const initial: AppState = {
   screen: 'home',
   selectedId: featured[0].id,
+  chatMode: 'create',
   draft: newWidget(),
   messages: [],
   suggestions: starterSuggestions,
@@ -56,8 +59,20 @@ const initial: AppState = {
   denied: [],
 }
 
-/** The bot opens every chat with an offer to build the widget */
-const GREETING: ChatMessage = { id: 'greeting', from: 'ai', text: 'Hi! Let’s make your widget. Tell me what it should show, or pick an idea below.' }
+export type ChatMode = 'create' | 'edit'
+
+/** The bot opens the chat and the input invites the next step, worded for each way in */
+export const CHAT_COPY: Record<ChatMode, { greeting: string; placeholder: string }> = {
+  create: {
+    greeting: 'Hi! I’ll help you build your widget from scratch. What should it show? Describe it or pick an idea below.',
+    placeholder: 'Describe your widget',
+  },
+  edit: {
+    greeting: 'Nice pick! What would you like to change? Colors, content, size, anything.',
+    placeholder: 'Describe a change',
+  },
+}
+const EDIT_SUGGESTIONS = ['Make it dark', 'Add a photo of my dog as the background', 'Make it a weather widget']
 
 function reducer(s: AppState, a: Action): AppState {
   switch (a.type) {
@@ -65,7 +80,9 @@ function reducer(s: AppState, a: Action): AppState {
       return { ...s, selectedId: a.id }
     case 'openChat':
       return {
-        ...s, screen: 'chat', messages: [GREETING], suggestions: starterSuggestions, busy: false, expanded: false, used: false,
+        ...s, screen: 'chat', chatMode: a.mode,
+        messages: [{ id: 'greeting', from: 'ai', text: CHAT_COPY[a.mode].greeting }],
+        suggestions: a.mode === 'edit' ? EDIT_SUGGESTIONS : starterSuggestions, busy: false, expanded: false, used: false,
         draft: a.widget ? { ...a.widget, id: `w-${Date.now()}` } : newWidget(),
       }
     case 'goHome':

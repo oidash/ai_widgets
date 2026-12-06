@@ -29,7 +29,8 @@ export const ChatInput = forwardRef<ChatInputHandle, {
   onSend: (text: string) => void
   onFocusChange: (focused: boolean) => void
   onTextChange?: (text: string) => void
-}>(function ChatInput({ suggestions, disabled, onSend, onFocusChange, onTextChange }, ref) {
+  placeholder: string
+}>(function ChatInput({ suggestions, disabled, onSend, onFocusChange, onTextChange, placeholder }, ref) {
   const [text, setTextState] = useState('')
   const area = useRef<HTMLTextAreaElement>(null)
   const setText = (t: string) => { setTextState(t); onTextChange?.(t) }
@@ -38,6 +39,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
     if (!t.trim() || disabled) return
     onSend(t.trim())
     setText('')
+    area.current?.blur() // sending closes the keyboard, so the answer and the widget are in view
   }
 
   useImperativeHandle(ref, () => ({
@@ -77,7 +79,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
               value={text}
               inputMode="none"
               enterKeyHint="send"
-              placeholder="Describe a change"
+              placeholder={placeholder}
               onChange={(e) => setText(e.target.value)}
               onFocus={() => onFocusChange(true)}
               onBlur={() => onFocusChange(false)}
