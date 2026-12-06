@@ -238,7 +238,7 @@ function LeavesClock() {
   return (
     <Surface>
       <img src={leaves} alt="" draggable={false} className="absolute inset-0 size-full object-cover object-center" />
-      <div className="absolute inset-0 grid place-items-center text-[54px] leading-none font-bold tracking-[-0.045em] text-white/60 tabular-nums">
+      <div className="absolute inset-0 grid place-items-center text-[48px] leading-none font-bold tracking-[-0.045em] text-white/60 tabular-nums">
         00:22
       </div>
     </Surface>
@@ -338,11 +338,11 @@ function HomeStatus() {
   const btn = 'grid h-[30px] w-[44px] place-items-center rounded-full bg-white/12 shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.25)]'
   return (
     <Surface
-      className="flex flex-col gap-[8px]"
+      className="flex flex-col gap-[4px]"
       style={{ padding: INSET, background: 'linear-gradient(180deg, rgba(70,110,60,0.88) 0%, rgba(120,130,55,0.85) 100%)', backdropFilter: GLASS.backdropFilter, WebkitBackdropFilter: GLASS.WebkitBackdropFilter, boxShadow: GLASS.boxShadow }}
     >
       {rows.map((r) => (
-        <div key={r.text} className="flex h-[46px] shrink-0 items-center gap-[10px] bg-black/20 px-[8px]" style={{ borderRadius: INNER_R }}>
+        <div key={r.text} className="flex min-h-0 flex-1 items-center gap-[10px] bg-black/20 px-[10px]" style={{ borderRadius: INNER_R }}>
           <div className="relative shrink-0">
             <Img src={r.img} className="size-[28px] rounded-full" style={{ background: r.bg }} />
             {r.badge && (
@@ -354,7 +354,7 @@ function HomeStatus() {
           <span className="truncate text-[13px] font-medium">{r.text}</span>
         </div>
       ))}
-      <div className="mt-auto flex justify-between">
+      <div className="flex shrink-0 justify-between">
         <div className={btn}>
           <House className="size-[16px]" />
         </div>
