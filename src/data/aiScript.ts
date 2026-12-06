@@ -13,6 +13,8 @@ export interface AiReply {
   patch?: Partial<WidgetSpec>
   /** Suggestions shown above the input after this reply */
   suggestions?: string[]
+  /** The next user message is an answer (e.g. the quote text), not a new request */
+  await?: 'quote'
 }
 
 export interface Rule {
@@ -89,8 +91,59 @@ export const rules: Rule[] = [
   },
 ]
 
+/**
+ * Second scenario (Daria, 2026-12-07): the flowers quote widget picked in the gallery.
+ *   1. "Use a random photo"  → Daria's sheep photo as the background
+ *   2. "Write my own quote"  → the bot asks for a short quote; the user's next message becomes the text
+ */
+export const QSTEP = {
+  photo: 'Use a random photo',
+  own: 'Write my own quote',
+} as const
+/** Longest quote the widget takes; longer ones get a friendly "shorter, please" */
+export const QUOTE_MAX = 60
+
+const quoteNext = (s: WidgetSpec, done: 'photo' | 'own') => {
+  const left = done === 'photo' ? (s.options.text ? [] : [QSTEP.own]) : (s.options.photo ? [] : [QSTEP.photo])
+  return left
+}
+
+export const quoteRules: Rule[] = [
+  {
+    id: 'q-photo',
+    test: /random|photo|picture|image|фото|картин/i,
+    reply: (s) => ({
+      text: 'Here’s a random photo. The quote stays on top.',
+      patch: { options: { ...s.options, photo: 'sheep' } },
+      suggestions: quoteNext(s, 'photo'),
+    }),
+  },
+  {
+    id: 'q-own',
+    test: /own quote|my quote|write|свою цитат|цитат/i,
+    // The quote itself comes with the next message (see useChat: awaiting 'quote')
+    reply: () => ({ text: `Sure! What should it say? Keep it short, up to ${QUOTE_MAX} characters, so it fits nicely.`, suggestions: [], await: 'quote' }),
+  },
+]
+
+export const quoteReply = (s: WidgetSpec, quote: string): AiReply => {
+  if (quote.length > QUOTE_MAX)
+    return { text: `That’s a bit long for a widget. Could you make it shorter, up to ${QUOTE_MAX} characters?`, suggestions: [], await: 'quote' }
+  return {
+    text: 'Done! Your quote is on the widget now.',
+    patch: { options: { ...s.options, text: quote } },
+    suggestions: quoteNext(s, 'own'),
+  }
+}
+
 /** Off-script input: point to the next step of the demo instead of a dead end */
 export const fallbackFor = (s: WidgetSpec): AiReply => {
+  if (s.kind === 'quote') {
+    const next = [...(s.options.photo ? [] : [QSTEP.photo]), ...(s.options.text ? [] : [QSTEP.own])]
+    return next.length
+      ? { text: 'I can change the photo or the quote. Tap a suggestion below.', suggestions: next }
+      : { text: 'Your widget is ready. Tap Use widget to add it.', suggestions: [] }
+  }
   if (s.kind !== 'weather') return { text: 'Let’s start with the weather. Tap the suggestion below.', suggestions: [STEP.weather] }
   if (!s.options.photo) return { text: 'Next, let’s make it personal with a photo of your dog.', suggestions: [STEP.photo] }
   if (s.options.layout !== 'modern') return { text: 'Want to see it in a more modern layout?', suggestions: [STEP.layout] }
@@ -101,7 +154,7 @@ export const fallbackFor = (s: WidgetSpec): AiReply => {
 /** Suggestions before the first message */
 export const starterSuggestions: string[] = [STEP.weather]
 
-export const findRule = (input: string) => rules.find((r) => r.test.test(input))
+export const findRule = (input: string, spec?: WidgetSpec) => (spec?.kind === 'quote' ? quoteRules : rules).find((r) => r.test.test(input))
 
 export const permissionCopy: Record<Permission, { title: string; text: string }> = {
   location: { title: 'Allow location access?', text: 'So the widget shows the weather where you are.' },

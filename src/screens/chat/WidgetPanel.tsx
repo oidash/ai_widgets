@@ -18,6 +18,9 @@ const BLUR_TAIL = 150
 export const panelHeight = (ready: boolean, floating: boolean) =>
   floating ? (ready ? PANEL_FLOAT_READY : PANEL_EMPTY) : PANEL_COLLAPSED
 
+/** Generate flow and the quote scenario (Daria) put the widget on the big floating card */
+export const isFloating = (mode: 'create' | 'edit', kind: string) => mode === 'create' || kind === 'quote'
+
 /** Widget fits these boxes; expanded = scale up only */
 const fit = (size: keyof typeof WIDGET_SIZE, maxW: number, maxH: number, maxScale: number) =>
   Math.min(maxScale, maxW / WIDGET_SIZE[size].w, maxH / WIDGET_SIZE[size].h)
@@ -56,7 +59,7 @@ export function WidgetPanel() {
   const { state, dispatch } = useApp()
   const { expanded, used, draft, busy, ready } = state
   // Generate flow keeps the big floating card for good; a picked widget (edit) uses the compact top
-  const floating = state.chatMode === 'create'
+  const floating = isFloating(state.chatMode, draft.kind)
   const h = panelHeight(ready, floating)
   const setExpanded = (v: boolean) => {
     ;(document.activeElement as HTMLElement | null)?.blur() // close the keyboard
@@ -124,7 +127,28 @@ export function WidgetPanel() {
             transition={{ duration: 0.3, ease: 'easeOut' }}
             onClick={() => setExpanded(false)}
           >
-            {/* No icon in the corner (Daria): tapping the backdrop returns to the chat */}
+            {/* No icon in the corner (Daria): tapping the backdrop returns to the chat.
+                Once saved, a Back button takes the user home (Daria) */}
+            <AnimatePresence>
+              {used && (
+                <motion.nav
+                  key="saved-back"
+                  className="absolute inset-x-0 top-safe-top z-10 flex h-11 items-center px-2"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25, delay: 0.15 }}
+                >
+                  <button
+                    aria-label="Back to home"
+                    onClick={(e) => { e.stopPropagation(); dispatch({ type: 'goHome' }) }}
+                    className="grid size-10 place-items-center rounded-full bg-black/5 text-foreground transition-transform active:scale-90"
+                  >
+                    <ChevronLeft className="size-[22px] -translate-x-px" strokeWidth={2.2} />
+                  </button>
+                </motion.nav>
+              )}
+            </AnimatePresence>
             <div className="no-scrollbar flex h-full flex-col items-center justify-center gap-6 overflow-y-auto px-5 py-[calc(var(--safe-top)+48px)]">
               <motion.div layoutId="widget-hero" transition={HERO} onClick={(e) => e.stopPropagation()}>
                 <WidgetStage spec={draft} scale={big} busy={busy} />

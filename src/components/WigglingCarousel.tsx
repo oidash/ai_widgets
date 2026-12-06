@@ -16,11 +16,13 @@ const SPRING = { type: 'spring', stiffness: 300, damping: 40 } as const
 const COPIES = 5
 const MID = Math.floor(COPIES / 2)
 
-export function WigglingCarousel<T>({ items, renderItem, index, onChange, cardWidth = 170, cardHeight = 170, gap = 40, widthOf, className }: {
+export function WigglingCarousel<T>({ items, renderItem, index, onChange, onOpen, cardWidth = 170, cardHeight = 170, gap = 40, widthOf, className }: {
   items: T[]
   renderItem: (item: T, i: number, active: boolean) => ReactNode
   index: number
   onChange: (i: number) => void
+  /** Tap on the centred card (side cards scroll to the middle first) */
+  onOpen?: (i: number) => void
   cardWidth?: number
   cardHeight?: number
   gap?: number
@@ -88,7 +90,7 @@ export function WigglingCarousel<T>({ items, renderItem, index, onChange, cardWi
           onDragEnd={onDragEnd}
         >
           {widths.map((w, v) => (
-            <WiggleCard key={v} centre={centres[v]} x={x} cardWidth={w} falloff={cardWidth} cardHeight={cardHeight} onTap={() => v !== vRef.current && (goTo(v), onChange(v % n))}>
+            <WiggleCard key={v} centre={centres[v]} x={x} cardWidth={w} falloff={cardWidth} cardHeight={cardHeight} onTap={() => (v !== vRef.current ? (goTo(v), onChange(v % n)) : onOpen?.(v % n))}>
               {renderItem(items[v % n], v % n, v % n === index)}
             </WiggleCard>
           ))}

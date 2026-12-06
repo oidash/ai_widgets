@@ -73,6 +73,7 @@ export function HomeScreen() {
                 items={featured}
                 index={index}
                 onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
+                onOpen={(i) => dispatch({ type: 'openChat', mode: 'edit', widget: featured[i] })}
                 cardWidth={CARD.S}
                 cardHeight={CARD.S}
                 widthOf={(w) => (w.size === 'S' ? CARD.S : CARD.M)}

@@ -1,7 +1,7 @@
 import { createContext, useContext, useReducer, type ReactNode } from 'react'
 import type { ChatMessage, Permission, WidgetSpec } from '@/data/types'
 import { featured, newWidget, FEATURED_START } from '@/data/templates'
-import { starterSuggestions } from '@/data/aiScript'
+import { QSTEP, starterSuggestions } from '@/data/aiScript'
 
 /**
  * All app state + navigation in one reducer (no router library).
@@ -33,6 +33,8 @@ export interface AppState {
   permissionAsk?: { permission: Permission; prompt: string }
   granted: Permission[]
   denied: Permission[]
+  /** The bot asked a question: the next message answers it (quote text) */
+  awaiting?: 'quote'
 }
 
 export type Action =
@@ -47,6 +49,7 @@ export type Action =
   | { type: 'use' }
   | { type: 'askPermission'; permission: Permission; prompt: string }
   | { type: 'answerPermission'; allow: boolean }
+  | { type: 'setAwaiting'; awaiting?: 'quote' }
 
 const initial: AppState = {
   screen: 'home',
@@ -82,15 +85,21 @@ function reducer(s: AppState, a: Action): AppState {
   switch (a.type) {
     case 'select':
       return { ...s, selectedId: a.id }
-    case 'openChat':
+    case 'openChat': {
+      // The flowers quote from the gallery becomes the editable quote demo widget (scenario 2)
+      const quote = a.mode === 'edit' && a.widget?.customId === 'quote'
       return {
         ...s, screen: 'chat', chatMode: a.mode,
         messages: [{ id: 'greeting', from: 'ai', text: CHAT_COPY[a.mode].greeting }],
-        suggestions: a.mode === 'edit' ? EDIT_SUGGESTIONS : starterSuggestions, busy: false, expanded: false, used: false,
+        suggestions: quote ? [QSTEP.photo, QSTEP.own] : a.mode === 'edit' ? EDIT_SUGGESTIONS : starterSuggestions,
+        busy: false, expanded: false, used: false, awaiting: undefined,
         // Generate starts from an empty placeholder; a picked widget comes in ready
         ready: a.mode === 'edit' && !!a.widget,
-        draft: a.mode === 'edit' && a.widget ? { ...a.widget, id: `w-${Date.now()}` } : newWidget(),
+        draft: quote
+          ? { ...a.widget!, id: `w-${Date.now()}`, kind: 'quote', size: 'M', customId: undefined, wiggleId: undefined, options: {} }
+          : a.mode === 'edit' && a.widget ? { ...a.widget, id: `w-${Date.now()}` } : newWidget(),
       }
+    }
     case 'goHome':
       return { ...s, screen: 'home', permissionAsk: undefined }
     case 'updateDraft':
@@ -100,6 +109,8 @@ function reducer(s: AppState, a: Action): AppState {
       return { ...s, messages: [...s.messages, a.message] }
     case 'setSuggestions':
       return { ...s, suggestions: a.suggestions }
+    case 'setAwaiting':
+      return { ...s, awaiting: a.awaiting }
     case 'setBusy':
       return { ...s, busy: a.busy }
     case 'setExpanded':
