@@ -141,7 +141,7 @@ export const quoteReply = (s: WidgetSpec, quote: string): AiReply => {
  *  The reply quotes the chip text exactly, so the person can tap it or type the same thing. */
 const PRAISE = ['Oh, love that idea!', 'Ooh, great plan!', 'Nice, that’s a cool idea!', 'Great idea, I like where this is going!']
 const nudge = (next: string): AiReply => ({
-  text: `${PRAISE[Math.floor(Math.random() * PRAISE.length)]} For this demo, let’s go with “${next}”. Tap it below or type it yourself.`,
+  text: `${PRAISE[Math.floor(Math.random() * PRAISE.length)]} For this demo, let’s go with «${next}». Tap it below or type it yourself.`,
   suggestions: [next],
 })
 
