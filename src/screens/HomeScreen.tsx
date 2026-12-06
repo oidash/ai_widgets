@@ -29,12 +29,12 @@ export function HomeScreen() {
             items={featured}
             index={index}
             onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
-            renderItem={(w, _i, active) => (
+            renderItem={(w) => (
               <div
                 className={cn(
-                  'flex size-full flex-col items-center justify-center rounded-[28px] text-[15px] font-semibold text-white shadow-lg',
+                  'flex size-full flex-col items-center justify-center rounded-[28px] text-[15px] font-semibold text-white shadow-[0_18px_30px_-14px_rgba(0,0,0,0.35)]',
                   'transition-[box-shadow] duration-500',
-                  active && 'shadow-xl',
+        
                 )}
                 style={{ background: w.background }}
               >
