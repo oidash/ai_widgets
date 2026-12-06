@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import dogPhoto from '@/assets/dog-daisies.jpg'
+import dogPhoto from '@/assets/dog-aussie.jpg' // Daria's Australian shepherd with flowers (2026-12-07)
 import type { WidgetSpec } from '@/data/types'
 
 /**
@@ -47,7 +47,9 @@ export function WeatherWidget({ spec }: { spec: WidgetSpec }) {
         <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: modern ? 1 : 0 }}>
           <BottomBlur />
         </div>
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.38)_0%,rgba(0,0,0,0)_45%,rgba(0,0,0,0.22)_100%)]" />
+        {/* Darkened (Daria) so the white text reads on the bright grass */}
+        <div className="absolute inset-0 bg-black/30" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.3)_0%,rgba(0,0,0,0)_45%,rgba(0,0,0,0.2)_100%)]" />
       </div>
 
       <div className="relative h-full p-4">{modern ? <Modern /> : <Classic />}</div>
