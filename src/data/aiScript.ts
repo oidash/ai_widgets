@@ -28,12 +28,14 @@ export interface Rule {
  * The demo scenario (Daria, 2026-12-07). These are the only widgets the prototype builds:
  *   1. "Make a weather widget"   → location drawer → Bangkok weather, medium, 7-day forecast, blue sky + soft cloud
  *   2. "Add a photo of my dog"   → photo-access drawer → the dog becomes the background
- *   3. "Make the text brighter"  → all text turns bright
+ *   3. "Try a modern layout"     → second composition (big temp, pills, weekday strip)
+ *   4. "Make the text brighter"  → all text turns bright
  * Anything else gets a friendly nudge towards the next step (see fallbackFor).
  */
 export const STEP = {
   weather: 'Make a weather widget',
   photo: 'Add a photo of my dog',
+  layout: 'Try a modern layout',
   bright: 'Make the text brighter',
 } as const
 
@@ -58,13 +60,22 @@ export const rules: Rule[] = [
     test: /photo|dog|picture|фото|собак/i,
     permission: 'photos',
     reply: (s) => ({
-      text: 'Your dog is the background now. I dimmed it a little so the forecast stays easy to read.',
+      text: 'Your dog is the background now. I softened the bottom so the forecast stays easy to read.',
       patch: { options: { ...s.options, photo: true } },
-      suggestions: [STEP.bright],
+      suggestions: [STEP.layout],
     }),
     denied: () => ({
       text: 'No problem, I’ll keep the sky. You can add a photo any time.',
-      suggestions: [STEP.photo, STEP.bright],
+      suggestions: [STEP.photo, STEP.layout],
+    }),
+  },
+  {
+    id: 'layout',
+    test: /layout|modern|design|style|компоновк|макет/i,
+    reply: (s) => ({
+      text: 'Here’s a cleaner layout: a big temperature, feels-like and today’s high and low, and the week underneath.',
+      patch: { options: { ...s.options, layout: 'modern' } },
+      suggestions: [STEP.bright],
     }),
   },
   {
@@ -82,6 +93,7 @@ export const rules: Rule[] = [
 export const fallbackFor = (s: WidgetSpec): AiReply => {
   if (s.kind !== 'weather') return { text: 'Let’s start with the weather. Tap the suggestion below.', suggestions: [STEP.weather] }
   if (!s.options.photo) return { text: 'Next, let’s make it personal with a photo of your dog.', suggestions: [STEP.photo] }
+  if (s.options.layout !== 'modern') return { text: 'Want to see it in a more modern layout?', suggestions: [STEP.layout] }
   if (!s.options.bright) return { text: 'One more touch: let’s make the text brighter.', suggestions: [STEP.bright] }
   return { text: 'Your widget is ready. Tap Use widget to add it.', suggestions: [] }
 }
