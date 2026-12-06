@@ -13,8 +13,8 @@ export const PANEL_COLLAPSED = 256
 export const PANEL_EMPTY = 286
 /** …and once the widget is on that card, "Use widget" sits under it (gap 12 + 36 button) */
 export const PANEL_FLOAT_READY = PANEL_EMPTY + 48
-/** The blur runs this far past the area, so it ends below "Use widget" (Daria) */
-const BLUR_TAIL = 56
+/** The blur (and the soft fade) run this far past the area: well below "Use widget" (Daria) */
+const BLUR_TAIL = 150
 export const panelHeight = (ready: boolean, floating: boolean) =>
   floating ? (ready ? PANEL_FLOAT_READY : PANEL_EMPTY) : PANEL_COLLAPSED
 
@@ -71,7 +71,7 @@ export function WidgetPanel() {
       {/* Collapsed: blur band + back + widget + glass Expand */}
       <section className="pointer-events-none absolute inset-x-0 top-0 z-20 animate-in fade-in duration-500" style={{ height: h }}>
         <ProgressiveBlur side="top" height={h + BLUR_TAIL} />
-        <div aria-hidden className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-muted via-muted/60 to-transparent" style={{ height: h * 0.9 }} />
+        <div aria-hidden className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-muted via-muted/60 to-transparent" style={{ height: h + 40 }} />
 
         <nav className="pointer-events-none absolute inset-x-0 top-safe-top z-30 flex h-11 items-center justify-between px-2">
           <button
