@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, type Transition } from 'motion/react'
 import type { WidgetSpec } from '@/data/types'
 import { WidgetView, WIDGET_SIZE } from './WidgetView'
-import { GlassPlaceholder } from './GlassPlaceholder'
+import { GlassFace, TiltCard } from './GlassPlaceholder'
 
-/** Empty-state card: a medium (horizontal) widget at ~96% */
-const EMPTY = { w: 350, h: Math.round((350 * WIDGET_SIZE.M.h) / WIDGET_SIZE.M.w) }
+/** Generate flow's floating card: a medium (horizontal) widget at ~96%. The placeholder AND the generated
+ *  widget use exactly this box, so the widget keeps the placeholder's size, place and float. */
+export const FLOAT = { w: 350, h: Math.round((350 * WIDGET_SIZE.M.h) / WIDGET_SIZE.M.w), radius: 21 }
 
 /**
  * The widget at the top of the chat, and how it changes on every request:
@@ -32,12 +33,14 @@ const WIDGET_IN = {
 /** Old widget leaving when a request starts */
 const WIDGET_OUT = { exit: { opacity: 0, scale: 0.96, filter: 'blur(4px)', transition: { duration: 0.2, ease: 'easeIn' } } } as const
 
-export function WidgetStage({ spec, scale, busy, empty = false, onClick }: {
+export function WidgetStage({ spec, scale, busy, empty = false, floating = false, onClick }: {
   spec: WidgetSpec
   scale: number
   busy: boolean
   /** Nothing generated yet (Generate flow before the first prompt): show the placeholder, still */
   empty?: boolean
+  /** Generate flow: everything lives on the big floating card (FLOAT box, idle float + tilt) */
+  floating?: boolean
   onClick?: () => void
 }) {
   // A new revision each time a request finishes, so the widget re-enters even if the spec looks the same
@@ -48,14 +51,33 @@ export function WidgetStage({ spec, scale, busy, empty = false, onClick }: {
     wasBusy.current = busy
   }, [busy])
 
+  if (floating) {
+    // One card that never leaves: the glass face while empty / building, then the widget itself on the
+    // same card, so it keeps floating and tilting exactly like the placeholder did
+    const fit = Math.min(FLOAT.w / WIDGET_SIZE[spec.size].w, FLOAT.h / WIDGET_SIZE[spec.size].h)
+    const glass = empty || busy
+    return (
+      <TiltCard width={FLOAT.w} height={FLOAT.h} radius={FLOAT.radius} onClick={glass ? undefined : onClick}>
+        {(tilt) => (
+          <AnimatePresence initial={false}>
+            {glass ? (
+              <motion.div key="glass" className="absolute inset-0" exit={{ opacity: 0, transition: { duration: 0.35 } }}>
+                <GlassFace {...tilt} radius={FLOAT.radius} label={busy ? 'Building your widget…' : undefined} blinking={busy} />
+              </motion.div>
+            ) : (
+              <motion.div key={`widget-${rev}`} className="absolute inset-0 grid place-items-center" {...WIDGET_IN} {...WIDGET_OUT}>
+                <WidgetView spec={spec} scale={fit} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        )}
+      </TiltCard>
+    )
+  }
+
   return (
     <AnimatePresence mode="wait" initial={false}>
-      {empty ? (
-        // Nothing generated yet: big horizontal floating glass card (stays through the first generation)
-        <motion.div key="empty" {...PLACEHOLDER}>
-          <GlassPlaceholder width={EMPTY.w} height={EMPTY.h} radius={21} label={busy ? 'Building your widget…' : undefined} blinking={busy} />
-        </motion.div>
-      ) : busy ? (
+      {busy ? (
         <motion.div key="placeholder" {...PLACEHOLDER}>
           <WidgetPlaceholder size={spec.size} scale={scale} sweep={busy} />
         </motion.div>

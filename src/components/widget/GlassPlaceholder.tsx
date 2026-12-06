@@ -1,5 +1,5 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
-import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform, useAnimationFrame, useReducedMotion } from 'motion/react'
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform, useAnimationFrame, useReducedMotion, type MotionValue } from 'motion/react'
 
 /**
  * Empty widget before the first prompt (Generate flow): a large horizontal iOS-style glass placeholder
@@ -8,14 +8,17 @@ import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform, use
  *  - the finger/pointer tilts it further (springy, up to ~20°/17°, FOIL's 0.35/0.3 rad)
  *  - a soft light spot and a faint holographic band move with the tilt, so the reflection "slides"
  *  - the caption is debossed into the glass (dark inner edge on top, light edge below)
+ *
+ * The floating card itself, shared by the empty glass placeholder and the generated widget (Generate flow),
+ * so the widget keeps exactly the placeholder's size, place and motion: idle float + pointer tilt.
+ * `children` gets the live tilt so a face (the glass) can move its reflections with it.
  */
-export function GlassPlaceholder({ width, height, radius, label = 'Your widget will appear here', blinking = false }: {
+export function TiltCard({ width, height, radius, onClick, children }: {
   width: number
   height: number
   radius: number
-  label?: string
-  /** Generating: the card blinks (temporary, Daria will send the animation) */
-  blinking?: boolean
+  onClick?: () => void
+  children: (tilt: { rotateX: MotionValue<number>; rotateY: MotionValue<number> }) => React.ReactNode
 }) {
   const reduce = useReducedMotion()
   const box = useRef<HTMLDivElement>(null)
@@ -26,20 +29,15 @@ export function GlassPlaceholder({ width, height, radius, label = 'Your widget w
   // Idle float
   const ix = useMotionValue(0)
   const iy = useMotionValue(0)
-  useAnimationFrame((t) => {
+  useAnimationFrame(() => {
     if (reduce) return
-    const s = t / 1000
+    const s = performance.now() / 1000 // page clock: the float continues seamlessly if the card remounts
     ix.set(Math.sin(s * 0.8) * 3.4)
     iy.set(Math.cos(s * 0.7) * 4.6)
   })
 
   const rotateX = useTransform(() => ix.get() - py.get() * 17)
   const rotateY = useTransform(() => iy.get() + px.get() * 20)
-  // Light follows the lean: 0…100% across the card
-  const lx = useTransform(() => 50 + rotateY.get() * 2.6)
-  const ly = useTransform(() => 35 - rotateX.get() * 2.6)
-  const glare = useMotionTemplate`radial-gradient(farthest-corner circle at ${lx}% ${ly}%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.25) 28%, rgba(255,255,255,0) 60%)`
-  const holoPos = useMotionTemplate`${useTransform(() => 50 + rotateY.get() * 6)}% 50%`
 
   const onMove = (e: PointerEvent) => {
     const r = box.current?.getBoundingClientRect()
@@ -53,33 +51,74 @@ export function GlassPlaceholder({ width, height, radius, label = 'Your widget w
   return (
     <div ref={box} style={{ width, height, perspective: 900 }} onPointerMove={onMove} onPointerLeave={onLeave} onPointerUp={onLeave} className="touch-none">
       <motion.div
-        aria-label={label}
-        animate={blinking ? { opacity: [1, 0.45, 1] } : { opacity: 1 }}
-        transition={blinking ? { duration: 1.1, ease: 'easeInOut', repeat: Infinity } : { duration: 0.3 }}
-        style={{ rotateX, rotateY, borderRadius: radius, transformStyle: 'preserve-3d' }}
-        className="relative size-full overflow-hidden bg-white/40 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_0_0_1px_rgba(255,255,255,0.7),inset_0_-1px_0_rgba(0,0,0,0.04),0_18px_40px_-12px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.05)]"
+        role={onClick ? 'button' : undefined}
+        onClick={onClick}
+        style={{ rotateX, rotateY, borderRadius: radius }}
+        className={onClick ? 'relative size-full cursor-pointer' : 'relative size-full'}
       >
-        {/* Faint holographic film that slides with the tilt */}
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-overlay"
-          style={{ background: 'linear-gradient(115deg,#ff7eb3,#ffd36e,#7cf7c8,#6ec3ff,#c18bff,#ff7eb3) 0 0 / 400% 100%', backgroundPosition: holoPos }}
-        />
-        {/* Light reflection */}
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{ backgroundImage: glare }} />
-        {/* Occasional sweeping glint */}
-        <div aria-hidden className="glass-glint pointer-events-none absolute inset-0" />
-
-        {/* Debossed caption */}
-        <div className="absolute inset-0 grid place-items-center px-6">
-          <span
-            className="text-center text-[19px] font-semibold tracking-[-0.01em] text-black/[0.13]"
-            style={{ textShadow: '0 1px 0 rgba(255,255,255,0.9), 0 -1px 0 rgba(0,0,0,0.08)' }}
-          >
-            {label}
-          </span>
-        </div>
+        {children({ rotateX, rotateY })}
       </motion.div>
     </div>
+  )
+}
+
+/** Empty placeholder: the floating card with the glass face */
+export function GlassPlaceholder({ width, height, radius, label, blinking = false }: {
+  width: number
+  height: number
+  radius: number
+  label?: string
+  /** Generating: the card blinks (temporary, Daria will send the animation) */
+  blinking?: boolean
+}) {
+  return (
+    <TiltCard width={width} height={height} radius={radius}>
+      {(tilt) => <GlassFace {...tilt} radius={radius} label={label} blinking={blinking} />}
+    </TiltCard>
+  )
+}
+
+/** Glass face of the card: frosted glass, holographic film, light reflection, debossed caption */
+export function GlassFace({ rotateX, rotateY, radius, label = 'Your widget will appear here', blinking = false }: {
+  rotateX: MotionValue<number>
+  rotateY: MotionValue<number>
+  radius: number
+  label?: string
+  blinking?: boolean
+}) {
+  // Light follows the lean: 0…100% across the card
+  const lx = useTransform(() => 50 + rotateY.get() * 2.6)
+  const ly = useTransform(() => 35 - rotateX.get() * 2.6)
+  const glare = useMotionTemplate`radial-gradient(farthest-corner circle at ${lx}% ${ly}%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.25) 28%, rgba(255,255,255,0) 60%)`
+  const holoPos = useMotionTemplate`${useTransform(() => 50 + rotateY.get() * 6)}% 50%`
+  return (
+    <motion.div
+      aria-label={label}
+      animate={blinking ? { opacity: [1, 0.45, 1] } : { opacity: 1 }}
+      transition={blinking ? { duration: 1.1, ease: 'easeInOut', repeat: Infinity } : { duration: 0.3 }}
+      style={{ borderRadius: radius }}
+      className="absolute inset-0 overflow-hidden bg-white/40 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_0_0_1px_rgba(255,255,255,0.7),inset_0_-1px_0_rgba(0,0,0,0.04),0_18px_40px_-12px_rgba(0,0,0,0.18),0_2px_8px_rgba(0,0,0,0.05)]"
+    >
+      {/* Faint holographic film that slides with the tilt */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-overlay"
+        style={{ background: 'linear-gradient(115deg,#ff7eb3,#ffd36e,#7cf7c8,#6ec3ff,#c18bff,#ff7eb3) 0 0 / 400% 100%', backgroundPosition: holoPos }}
+      />
+      {/* Light reflection */}
+      <motion.div aria-hidden className="pointer-events-none absolute inset-0 mix-blend-soft-light" style={{ backgroundImage: glare }} />
+      {/* Occasional sweeping glint */}
+      <div aria-hidden className="glass-glint pointer-events-none absolute inset-0" />
+
+      {/* Debossed caption */}
+      <div className="absolute inset-0 grid place-items-center px-6">
+        <span
+          className="text-center text-[19px] font-semibold tracking-[-0.01em] text-black/[0.13]"
+          style={{ textShadow: '0 1px 0 rgba(255,255,255,0.9), 0 -1px 0 rgba(0,0,0,0.08)' }}
+        >
+          {label}
+        </span>
+      </div>
+    </motion.div>
   )
 }
