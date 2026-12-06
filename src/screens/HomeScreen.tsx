@@ -19,23 +19,22 @@ export function HomeScreen() {
     <div className="absolute inset-0">
       <div className="no-scrollbar h-full overflow-y-auto pt-safe-top text-center">
         {/* First view: header + carousel, fills the screen minus the peeking gallery */}
-        <div className="flex min-h-[calc(844px-var(--safe-top)-190px)] flex-col items-center justify-center gap-8 px-6 max-[500px]:min-h-[calc(100dvh-190px)]">
-          <header>
+        <div className="flex min-h-[calc(844px-var(--safe-top)-190px)] flex-col items-center justify-center gap-8 max-[500px]:min-h-[calc(100dvh-190px)]">
+          <header className="px-6">
             <h1 className="text-[34px] leading-tight font-semibold tracking-tight">AI виджеты</h1>
             <p className="mt-2 text-[17px] text-muted-foreground">Опишите словами, мы соберём виджет</p>
           </header>
 
           <Carousel3D
-            className="w-full"
             items={featured}
             index={index}
             onChange={(i) => dispatch({ type: 'select', id: featured[i].id })}
             renderItem={(w, _i, active) => (
               <div
                 className={cn(
-                  'flex size-full flex-col items-center justify-center rounded-[28px] text-[15px] font-semibold text-white shadow-xl',
+                  'flex size-full flex-col items-center justify-center rounded-[28px] text-[15px] font-semibold text-white shadow-lg',
                   'transition-[box-shadow] duration-500',
-                  active && 'shadow-2xl',
+                  active && 'shadow-xl',
                 )}
                 style={{ background: w.background }}
               >
