@@ -1,4 +1,4 @@
-import { ChevronLeft, Maximize2, Minimize2 } from 'lucide-react'
+import { Check, ChevronLeft, Maximize2, Minimize2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useApp } from '@/app/store'
 import { WIDGET_SIZE } from '@/components/widget/WidgetView'
@@ -89,7 +89,7 @@ export function WidgetPanel() {
               <motion.button
                 layoutId="use-widget"
                 transition={HERO}
-                onClick={() => setExpanded(true)}
+                onClick={() => { ;(document.activeElement as HTMLElement | null)?.blur(); dispatch({ type: 'use' }) }}
                 whileTap={{ scale: 0.95 }}
                 style={{ borderRadius: 999, backgroundColor: '#ffffff', color: '#171717' }}
                 className="flex h-9 items-center px-4 text-[15px] font-semibold shadow-[0_4px_14px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.03)]"
@@ -123,12 +123,30 @@ export function WidgetPanel() {
               <motion.button
                 layoutId="use-widget"
                 transition={HERO}
-                onClick={(e) => { e.stopPropagation(); dispatch({ type: 'use' }) }}
-                whileTap={{ scale: 0.97 }}
-                style={{ borderRadius: 999, backgroundColor: '#171717', color: '#ffffff' }}
+                onClick={(e) => { e.stopPropagation(); if (!used) dispatch({ type: 'use' }) }}
+                whileTap={used ? undefined : { scale: 0.97 }}
+                style={{ borderRadius: 999 }}
+                initial={false}
+                animate={used
+                  ? { backgroundColor: '#ffffff', color: '#171717', boxShadow: '0 6px 20px rgba(0,0,0,0.10), 0 0 0 1px rgba(0,0,0,0.04)' }
+                  : { backgroundColor: '#171717', color: '#ffffff', boxShadow: '0 6px 20px rgba(0,0,0,0), 0 0 0 1px rgba(0,0,0,0)' }}
                 className="flex h-16 w-full shrink-0 items-center justify-center text-[18px] font-semibold"
               >
-                <motion.span layout="position">Use widget</motion.span>
+                {/* Done state: check + "Widget added" */}
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {used ? (
+                    <motion.span key="added" layout="position" className="flex items-center gap-2"
+                      initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
+                      <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 18, delay: 0.05 }}
+                        className="grid size-6 place-items-center rounded-full bg-[#34C759] text-white">
+                        <Check className="size-4" strokeWidth={3} />
+                      </motion.span>
+                      Widget added
+                    </motion.span>
+                  ) : (
+                    <motion.span key="use" layout="position" exit={{ opacity: 0, scale: 0.9 }}>Use widget</motion.span>
+                  )}
+                </AnimatePresence>
               </motion.button>
               {used && <div className="w-full" onClick={(e) => e.stopPropagation()}><HowToBlock /></div>}
             </div>
