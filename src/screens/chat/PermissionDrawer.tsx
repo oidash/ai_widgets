@@ -3,6 +3,11 @@ import { Button } from '@/components/ui/button'
 import { usePhoneScreen } from '@/components/PhoneFrame'
 import { permissionCopy } from '@/data/aiScript'
 import type { Permission } from '@/data/types'
+import locationArt from '@/assets/perm-location.png'
+import photosArt from '@/assets/perm-photos.png'
+
+/** 3D illustration above the title (Daria's art) */
+const ART: Partial<Record<Permission, string>> = { location: locationArt, photos: photosArt }
 
 /**
  * Bottom drawer (vaul) asking for a system permission. Swipe down or tap outside = "Don’t Allow".
@@ -14,7 +19,8 @@ export function PermissionDrawer({ ask, onAnswer }: { ask?: Permission; onAnswer
   return (
     <Drawer open={!!ask} onOpenChange={(open) => { if (!open && ask) onAnswer(false) }} container={container}>
       <DrawerContent className="rounded-t-[38px]!">
-        <DrawerHeader className="pt-6">
+        <DrawerHeader className="items-center pt-6 text-center">
+          {ask && ART[ask] && <img src={ART[ask]} alt="" className="mb-2 size-[120px] object-contain" />}
           <DrawerTitle className="font-display text-[22px]">{copy?.title}</DrawerTitle>
           <DrawerDescription className="text-[15px]">{copy?.text}</DrawerDescription>
         </DrawerHeader>
