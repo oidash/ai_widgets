@@ -1,4 +1,4 @@
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/onest";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -28,8 +28,8 @@
   --ring: oklch(0.708 0 0);
 
   /* App-specific */
-  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-display: var(--font-sans); /* accent headings; Switzer was tried and reverted to Geist */
+  --font-sans: "Onest Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: var(--font-sans); /* accent headings; same as body font */
   --safe-top: 54px;     /* status bar + Dynamic Island */
   --safe-bottom: 34px;  /* home indicator */
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
