@@ -44,7 +44,10 @@ export function WeatherWidget({ spec }: { spec: WidgetSpec }) {
       {/* Dog photo, frosted towards the bottom */}
       <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: photo ? 1 : 0 }}>
         <img src={dogPhoto} alt="" className="absolute inset-0 size-full object-cover" style={{ objectPosition: '50% 30%' }} />
-        <BottomBlur />
+        {/* progressive blur only in the modern layout (Daria) */}
+        <div className="absolute inset-0 transition-opacity duration-700" style={{ opacity: modern ? 1 : 0 }}>
+          <BottomBlur />
+        </div>
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.38)_0%,rgba(0,0,0,0)_45%,rgba(0,0,0,0.22)_100%)]" />
       </div>
 
@@ -82,7 +85,7 @@ function Classic() {
   )
 }
 
-/** Second layout (Daria's modern reference): date line, big 32°C, feels-like + high/low pills, weekday strip */
+/** Second layout (Daria's modern reference): city, 32°C, feels-like + high/low pills, weekday strip */
 function Modern() {
   return (
     <div className="flex h-full flex-col justify-between">
@@ -90,8 +93,8 @@ function Modern() {
         <div>
           <div className="flex items-center gap-1 text-[15px] leading-none font-semibold">Bangkok <PinArrow /></div>
           <div className="-mt-0.5 -ml-1 flex items-start leading-[0.82]">
-            <span className="text-[104px] font-semibold tracking-[-0.06em]">32°</span>
-            <span className="mt-[14px] ml-0.5 text-[44px] leading-none font-extralight">C</span>
+            <span className="text-[70px] font-semibold tracking-[-0.06em]">32°</span>
+            <span className="mt-[9px] ml-0.5 text-[30px] leading-none font-extralight">C</span>
           </div>
         </div>
         <div className="flex flex-col items-start gap-1.5 pt-0.5">
@@ -103,14 +106,16 @@ function Modern() {
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between font-mono text-[11px] leading-none tracking-[0.06em]">
-        {WEEK.map(({ day }) => (
-          <span
+      <div className="flex items-end justify-between">
+        {WEEK.map(({ day, icon, t }) => (
+          <div
             key={day}
-            className={day === TODAY ? 'rounded-[9px] bg-white px-2 py-1.5 font-semibold text-neutral-900' : 'px-0.5 py-1.5 opacity-90'}
+            className={`flex w-[40px] flex-col items-center gap-[5px] rounded-[12px] py-1.5 ${day === TODAY ? 'bg-white text-neutral-900' : ''}`}
           >
-            {day}
-          </span>
+            <span className={`font-mono text-[10px] leading-none tracking-[0.06em] ${day === TODAY ? 'font-semibold' : 'opacity-85'}`}>{day}</span>
+            <LineIcon kind={icon} className="size-[15px]" />
+            <span className="text-[11px] leading-none font-medium">{t}°</span>
+          </div>
         ))}
       </div>
     </div>
@@ -138,6 +143,36 @@ function BottomBlur() {
 const PinArrow = () => (
   <svg viewBox="0 0 12 12" className="size-3" aria-hidden><path fill="currentColor" d="M11 1 1 5.2l4.4 1.4L6.8 11 11 1Z" /></svg>
 )
+
+/** Minimal thin-line glyphs for the modern layout */
+function LineIcon({ kind, className }: { kind: Icon; className?: string }) {
+  const cloud = 'M7.5 18.5h9a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.4 2.9 2.9 0 0 0 .2 5.8Z'
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {kind === 'sun' && (
+        <>
+          <circle cx="12" cy="12" r="3.8" />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <path key={a} d="M12 2.8v2" transform={`rotate(${a} 12 12)`} />
+          ))}
+        </>
+      )}
+      {kind === 'cloud' && <path d={cloud} />}
+      {kind === 'partly' && (
+        <>
+          <path d="M5.2 10.4a3.6 3.6 0 0 1 6.3-3.6M8.6 3.2v1.4M3.6 8.2h1.4M4.9 4.5l1 1" />
+          <path d={cloud} transform="translate(1 1)" />
+        </>
+      )}
+      {kind === 'rain' && (
+        <>
+          <path d={cloud} transform="translate(0 -3)" />
+          <path d="M9 18.5l-.8 2.2M12.5 18.5l-.8 2.2M16 18.5l-.8 2.2" />
+        </>
+      )}
+    </svg>
+  )
+}
 
 /** Filled weather glyphs (SF Symbols "fill" style) */
 export function WeatherIcon({ kind, className }: { kind: Icon; className?: string }) {
