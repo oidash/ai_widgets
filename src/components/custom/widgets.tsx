@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowUpRight, CalendarClock, CreditCard, Fan, House, MessageCircle, Pencil, Phone, Play, Plus, Power, Settings, Sparkles, TrendingUp, Video, Wifi, Waves } from 'lucide-react'
+import { ArrowUpRight, CalendarClock, CreditCard, House, MessageCircle, Pencil, Phone, Play, Plus, Settings, Sparkles, TrendingUp, Video, Wifi } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import photo from '@/assets/widgets/photo.jpg'
 import meetingPhoto from '@/assets/widgets/meeting-photo.jpg'
@@ -7,6 +7,7 @@ import coverMain from '@/assets/widgets/cover-main.jpg'
 import coverLeft from '@/assets/widgets/cover-left.jpg'
 import coverRight from '@/assets/widgets/cover-right.jpg'
 import leaves from '@/assets/widgets/leaves.jpg'
+import flowers from '@/assets/widgets/flowers.jpg'
 import pod1 from '@/assets/widgets/pod-1.jpg'
 import pod2 from '@/assets/widgets/pod-2.jpg'
 import pod3 from '@/assets/widgets/pod-3.jpg'
@@ -282,49 +283,17 @@ function Queue() {
   )
 }
 
-function Thermostat() {
-  // Half-ring dial: blue (cool) → orange/red (warm), knob at the current value. Kept inside the 16pt margins.
-  const r = 102
-  const cx = 182
-  const cy = 148
-  const arc = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`
-  const a = Math.PI * 0.24
-  const kx = cx + r * Math.cos(a)
-  const ky = cy - r * Math.sin(a)
-  const corner = 'absolute grid h-[30px] w-[44px] place-items-center rounded-full'
+/** Daria's blurred-flowers photo (centre crop) with a short inspiring quote, semi-transparent white Inter */
+function FlowersQuote() {
   return (
-    <Surface glass>
-      <svg viewBox="0 0 364 170" className="absolute inset-0 size-full">
-        <defs>
-          <linearGradient id="thermo" x1="0" x2="1">
-            <stop offset="0" stopColor="#60A5FA" stopOpacity="0.15" />
-            <stop offset="0.25" stopColor="#60A5FA" />
-            <stop offset="0.6" stopColor="#3B82F6" />
-            <stop offset="0.78" stopColor="#F59E0B" />
-            <stop offset="1" stopColor="#DC2626" stopOpacity="0.6" />
-          </linearGradient>
-          <filter id="thermo-glow" x="-20%" y="-40%" width="140%" height="180%">
-            <feGaussianBlur stdDeviation="6" />
-          </filter>
-        </defs>
-        <path d={arc} fill="none" stroke="url(#thermo)" strokeWidth="22" opacity="0.5" filter="url(#thermo-glow)" />
-        <path d={arc} fill="none" stroke="url(#thermo)" strokeWidth="16" strokeLinecap="round" />
-        <circle cx={kx} cy={ky} r="15" fill="#fff" opacity="0.35" filter="url(#thermo-glow)" />
-        <circle cx={kx} cy={ky} r="10" fill="#fff" />
-      </svg>
-      <div className="absolute inset-x-0 top-[64px] text-center">
-        <div className="text-[42px] leading-none font-semibold tracking-tight text-white/90">58</div>
-        <div className="mt-[3px] text-[12px] font-medium text-white/50">Living Room</div>
-      </div>
-      <div className={cn(corner, 'w-[30px] bg-white/12')} style={{ top: INSET, left: INSET }}>
-        <Fan className="size-[16px] text-white/90" />
-      </div>
-      <div className="absolute text-[15px] leading-none font-medium text-white/60" style={{ top: PAD, right: PAD }}>°C</div>
-      <div className={cn(corner, 'bg-sky-400/15 shadow-[inset_0_0_0_0.5px_rgba(125,211,252,0.4)]')} style={{ bottom: INSET, left: INSET }}>
-        <Waves className="size-[15px] rotate-90 text-white/90" />
-      </div>
-      <div className={cn(corner, 'bg-red-600/45 shadow-[inset_0_0_0_0.5px_rgba(248,113,113,0.5)]')} style={{ bottom: INSET, right: INSET }}>
-        <Power className="size-[15px] text-white" />
+    <Surface>
+      <img src={flowers} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />
+      <div className="absolute inset-0 grid place-items-center text-center" style={{ padding: PAD }}>
+        <p className="font-sans text-[24px] leading-[1.15] font-semibold tracking-[-0.02em] text-white/75 [text-shadow:0_1px_10px_rgba(0,0,0,0.15)]">
+          Bloom where
+          <br />
+          you are planted.
+        </p>
       </div>
     </Surface>
   )
@@ -436,7 +405,7 @@ export const CUSTOM_WIDGETS: CustomWidgetDef[] = [
   { id: 'balance', size: 'S', title: 'Balance', Component: Balance },
   { id: 'leaves', size: 'S', title: 'Clock', Component: LeavesClock },
   { id: 'queue', size: 'M', title: 'Podcasts', Component: Queue },
-  { id: 'thermostat', size: 'M', title: 'Thermostat', Component: Thermostat },
+  { id: 'quote', size: 'M', title: 'Quote', Component: FlowersQuote },
   { id: 'home', size: 'M', title: 'Home', Component: HomeStatus },
   { id: 'calendar', size: 'M', title: 'Calendar', Component: Calendar },
   { id: 'month', size: 'M', title: 'Month', Component: WiggleCalendar },
