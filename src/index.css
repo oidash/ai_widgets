@@ -2,10 +2,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Switzer: display font for accent headings (Latin only, Cyrillic falls back to Geist) */
-@font-face { font-family: "Switzer"; src: url("./assets/fonts/Switzer-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Switzer"; src: url("./assets/fonts/Switzer-Semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Switzer"; src: url("./assets/fonts/Switzer-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 @custom-variant dark (&:is(.dark *));
 
@@ -33,7 +29,7 @@
 
   /* App-specific */
   --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-display: "Switzer", "Geist Variable", -apple-system, system-ui, sans-serif;
+  --font-display: var(--font-sans); /* accent headings; Switzer was tried and reverted to Geist */
   --safe-top: 54px;     /* status bar + Dynamic Island */
   --safe-bottom: 34px;  /* home indicator */
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);

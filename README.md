@@ -1,7 +1,7 @@
 # AI Widgets — prototype
 
 Interactive prototype of an iPhone AI widget editor.
-Vite + React + TypeScript + Tailwind v4 + Geist (text) + Switzer (accent headings, `font-display`) + **shadcn/ui** + **AI Elements** (Suggestion, Conversation).
+Vite + React + TypeScript + Tailwind v4 + Geist font + **shadcn/ui** + **AI Elements** (Suggestion, Conversation).
 Mock data, scripted "AI".
 
 ```bash

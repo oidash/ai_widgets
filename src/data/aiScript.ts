@@ -104,7 +104,6 @@ export const starterSuggestions = ['Сделай виджет погоды', 'П
 
 export const findRule = (input: string) => rules.find((r) => r.test.test(input))
 
-/** `title` is an accent heading (Switzer, Latin only) → English; `text` stays Russian */
 export const permissionCopy: Record<Permission, { title: string; text: string }> = {
   location: { title: 'Allow location access?', text: 'Чтобы показывать погоду там, где вы находитесь.' },
   photos: { title: 'Allow photo access?', text: 'Вы выберете одно фото, остальные останутся закрытыми.' },
