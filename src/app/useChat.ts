@@ -1,0 +1,48 @@
+import { useCallback } from 'react'
+import { useApp } from './store'
+import { fallback, findRule, type AiReply } from '@/data/aiScript'
+
+const GENERATION_MS = 1400
+const id = () => `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+
+/**
+ * Chat logic: send a prompt → (maybe ask a permission) → scripted reply → patch the widget.
+ * Several prompts in a row just keep patching the same draft.
+ */
+export function useChat() {
+  const { state, dispatch } = useApp()
+
+  const reply = useCallback((r: AiReply) => {
+    dispatch({ type: 'setBusy', busy: true })
+    setTimeout(() => {
+      if (r.patch) dispatch({ type: 'updateDraft', patch: r.patch })
+      dispatch({ type: 'addMessage', message: { id: id(), from: 'ai', text: r.text } })
+      if (r.suggestions) dispatch({ type: 'setSuggestions', suggestions: r.suggestions })
+      dispatch({ type: 'setBusy', busy: false })
+    }, GENERATION_MS)
+  }, [dispatch])
+
+  const send = useCallback((text: string) => {
+    const prompt = text.trim()
+    if (!prompt || state.busy) return
+    dispatch({ type: 'addMessage', message: { id: id(), from: 'user', text: prompt } })
+    const rule = findRule(prompt)
+    if (!rule) return reply(fallback)
+    const p = rule.permission
+    if (p && state.denied.includes(p) && rule.denied) return reply(rule.denied(state.draft))
+    if (p && !state.granted.includes(p)) return dispatch({ type: 'askPermission', permission: p, prompt })
+    reply(rule.reply(state.draft))
+  }, [state.busy, state.denied, state.granted, state.draft, dispatch, reply])
+
+  /** Called by the permission drawer; resumes the prompt that needed it */
+  const answerPermission = useCallback((allow: boolean) => {
+    const ask = state.permissionAsk
+    if (!ask) return
+    dispatch({ type: 'answerPermission', allow })
+    const rule = findRule(ask.prompt)
+    if (!rule) return
+    reply(allow ? rule.reply(state.draft) : (rule.denied?.(state.draft) ?? fallback))
+  }, [state.permissionAsk, state.draft, dispatch, reply])
+
+  return { send, answerPermission }
+}

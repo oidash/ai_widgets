@@ -1,6 +1,7 @@
 # AI Widgets — prototype
 
-Interactive prototype of an iPhone AI widget editor. Vite + React + TypeScript, no other dependencies.
+Interactive prototype of an iPhone AI widget editor.
+Vite + React + TypeScript + Tailwind v4 + **shadcn/ui** + **AI Elements** (Suggestion, Conversation).
 Mock data, scripted "AI".
 
 ```bash
@@ -13,53 +14,55 @@ On desktop the app is drawn inside an iPhone frame (390×844). On a real phone (
 
 ## Flow
 
-Home → Editor → Preview → How-to sheet → Home (with "Мои" shelf)
+1. **Home** — title + subtitle, carousel of featured widgets (first one preselected), "или выберите пример", grid of other examples. One sticky CTA **Generate widget** → chat with the selected widget. A grid card → chat with that card.
+2. **Chat** — widget panel on top with "Развернуть"; conversation; Suggestions + input at the bottom.
+   - Tap "Развернуть" / the widget / drag the grabber down → the panel opens like a sheet, the widget scales up, **Использовать** appears.
+   - **Использовать** → how-to block (3 steps to add the widget to the Home Screen) appears below.
+   - Drag the grabber up or tap the chevron → collapse.
+   - A prompt that needs access (location, photos, calendar, health) opens a **permission drawer**. Allow → reply applied; Don't allow → alternative reply. The answer is remembered.
 
-1. **Home** — gallery carousel ("Идеи") + "Опиши виджет" field. Quiet "Подключения" icon top right. "Мои" shelf appears after the first save. No tab bar.
-2. **Editor** — widget pinned on top, S/M/L switch, chat in a bottom sheet. Generation is shown in place on the widget.
-3. **Preview** — drag the chat sheet down (or tap its grabber / the widget). One CTA "Добавить на экран Домой".
-4. **How-to sheet** — 3 steps (iOS can't add widgets programmatically), "Понятно" → Home.
-
-Demo script: "Сделай виджет погоды" → "Добавь фото на фон" → "Добавь прогноз на неделю". Anything else → fallback "Пока я умею…" with chips.
+Demo script: "Сделай виджет погоды" → "Добавь фото моей собаки на фон" → "Добавь прогноз на неделю". Anything unknown → fallback with suggestions.
 
 ## Structure
 
 ```
 src/
   app/
-    App.tsx           screen switch + sheets inside PhoneFrame
-    store.tsx         all state + navigation (one reducer, useApp() hook)
+    App.tsx             screen switch inside PhoneFrame
+    store.tsx           all state + navigation (one reducer, useApp())
+    useChat.ts          send prompt → permission? → scripted reply → patch widget
   data/
-    types.ts          WidgetSpec, ChatMessage
-    templates.ts      gallery templates, newWidget()
-    aiScript.ts       scripted AI: rules (regex → reply + patch) and fallback
-  components/         shared UI, each with its .module.css
-    PhoneFrame        device frame, Dynamic Island, home indicator
-    StatusBar         static 9:41 status bar
-    WidgetView        widget at real iOS sizes (S/M/L), placeholder content per kind
-    Sheet             modal bottom sheet
-    Button            primary CTA / plain text button
+    types.ts            WidgetSpec, ChatMessage, Permission
+    templates.ts        featured (carousel) + examples (grid), newWidget()
+    aiScript.ts         rules (regex → reply/patch/suggestions, permission), fallback, permission copy
+  components/
+    ui/                 shadcn/ui (button, drawer, input-group, card, scroll-area, ...) — copied from registry, edit freely
+    ai-elements/        AI Elements: suggestion, conversation
+    widget/WidgetView   widget at real iOS sizes (S/M/L), placeholder content, scale prop
+    PhoneFrame          device frame; drawers portal into the phone screen (usePhoneScreen)
+    StatusBar           static 9:41 status bar
   screens/
-    HomeScreen        screen 1
-    editor/           screens 2–3: EditorScreen, ChatSheet (drag → preview), SizePager
-    PreviewScreen     screen 4
-    HowToSheet        screen 5
-    ConnectionsSheet  "Подключения"
-  styles/
-    tokens.css        colors, radii, sizes, easing (CSS variables)
-    global.css        reset + shared keyframes
+    HomeScreen          screen 1
+    chat/
+      ChatScreen        screen 2 layout
+      WidgetPanel       expandable top panel (drag/tap), "Использовать"
+      HowToBlock        how-to-add block shown after "Использовать"
+      ChatInput         Suggestions + InputGroup
+      PermissionDrawer  vaul bottom drawer for permissions
+  index.css             Tailwind + shadcn theme variables (colors, radius) + safe areas
 ```
 
 ## Where to change what
 
 | Task | Files |
 |---|---|
-| Visual style (colors, fonts, radii) | `styles/tokens.css` |
-| Widget look per kind / generation reveal | `components/WidgetView.*`, `screens/editor/EditorScreen.*` |
-| AI replies, demo script, pickers | `data/aiScript.ts`, `screens/editor/ChatSheet.*` |
-| Navigation / new screen | `app/store.tsx`, `app/App.tsx` |
-| Gallery content | `data/templates.ts` |
+| Theme (colors, radius, font) | `src/index.css` |
+| Home content / layout | `data/templates.ts`, `screens/HomeScreen.tsx` |
+| Widget look per kind / generation reveal | `components/widget/WidgetView.tsx` |
+| AI replies, prompts, permissions | `data/aiScript.ts`, `app/useChat.ts` |
+| Expand/collapse behaviour, scale | `screens/chat/WidgetPanel.tsx` |
+| Add a shadcn / AI Elements component | `npx shadcn@latest add <name>` or `npx shadcn@latest add @ai-elements/<name>` (see `components.json`) |
 
 ## Status
 
-Skeleton: all screens and navigation work end to end with placeholder visuals. Next: iOS visual style, widget rendering (weather + dog photo), generation reveal animation, chat pickers/permission cards, Undo.
+Structure on shadcn + AI Elements with placeholders everywhere. Next: visual polish, real widget rendering (weather + dog photo), generation reveal animation.

@@ -1,52 +1,112 @@
-import type { WidgetSpec } from './types'
+import type { Permission, WidgetSpec } from './types'
 
 /**
- * Scripted "AI". Matches the user's text against rules in order.
+ * Scripted "AI". The user's text is matched against `rules` in order.
+ * A rule may need a system permission: the chat then opens the permission drawer,
+ * and applies `reply` on Allow or `denied` on Don't allow.
+ *
  * Demo: "Сделай виджет погоды" → "Добавь фото моей собаки на фон" → "Добавь прогноз на неделю".
- * The "AI chat" thread will extend the rules and add pickers/permission cards.
  */
 export interface AiReply {
   text: string
   patch?: Partial<WidgetSpec>
-  chips?: string[]
+  /** Suggestions shown above the input after this reply */
+  suggestions?: string[]
 }
 
-interface Rule {
+export interface Rule {
+  id: string
   test: RegExp
+  permission?: Permission
   reply: (spec: WidgetSpec) => AiReply
+  /** Used when the permission was declined */
+  denied?: (spec: WidgetSpec) => AiReply
 }
 
-const rules: Rule[] = [
+export const rules: Rule[] = [
   {
-    test: /погод/i,
+    id: 'weather',
+    test: /погод|weather/i,
+    permission: 'location',
     reply: () => ({
       text: 'Готово. Показываю погоду там, где вы сейчас.',
-      patch: { kind: 'weather', title: 'Погода', background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { city: 'Москва', temp: 3 } },
-      chips: ['Добавь фото на фон', 'Прогноз на неделю'],
+      patch: { kind: 'weather', title: 'Погода', background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { temp: 3, city: 'Здесь' } },
+      suggestions: ['Добавь фото моей собаки на фон', 'Добавь прогноз на неделю'],
+    }),
+    denied: () => ({
+      text: 'Хорошо, без геопозиции. Показываю погоду в Москве, город можно сменить.',
+      patch: { kind: 'weather', title: 'Погода', background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { temp: 3, city: 'Москва' } },
+      suggestions: ['Покажи Санкт-Петербург', 'Добавь прогноз на неделю'],
     }),
   },
   {
-    test: /фото|собак|фон/i,
+    id: 'photo',
+    test: /фото|собак|фон|photo/i,
+    permission: 'photos',
     reply: (s) => ({
       text: 'Поставила фото на фон и затемнила его, чтобы текст читался.',
-      patch: { options: { ...s.options, photo: true } },
+      patch: { options: { ...s.options, photo: true }, background: 'linear-gradient(180deg,#8d6e63,#3e2723)' },
+      suggestions: ['Добавь прогноз на неделю', 'Сделай текст крупнее'],
+    }),
+    denied: () => ({
+      text: 'Без доступа к фото не получится. Могу подобрать красивый градиент.',
+      suggestions: ['Подбери градиент', 'Добавь прогноз на неделю'],
     }),
   },
   {
-    test: /недел|прогноз/i,
+    id: 'forecast',
+    test: /недел|прогноз|forecast/i,
     reply: (s) => ({
       text: 'Добавила прогноз на 7 дней и увеличила виджет до среднего.',
       patch: { size: 'M', options: { ...s.options, forecastDays: 7 } },
+      suggestions: ['Сделай текст крупнее', 'Верни маленький размер'],
     }),
+  },
+  {
+    id: 'calendar',
+    test: /календар|встреч|calendar/i,
+    permission: 'calendar',
+    reply: () => ({
+      text: 'Показываю ближайшие события из календаря.',
+      patch: { kind: 'calendar', title: 'Календарь', background: 'linear-gradient(180deg,#ff6b6b,#ff9f80)' },
+      suggestions: ['Только сегодня', 'Сделай тёмным'],
+    }),
+  },
+  {
+    id: 'steps',
+    test: /шаг|steps|здоров/i,
+    permission: 'health',
+    reply: () => ({
+      text: 'Показываю шаги за сегодня из Здоровья.',
+      patch: { kind: 'steps', title: 'Шаги', background: 'linear-gradient(180deg,#34c759,#30b0c7)', options: { steps: 6840 } },
+      suggestions: ['Добавь цель 10 000', 'Сделай тёмным'],
+    }),
+  },
+  {
+    id: 'size-small',
+    test: /маленьк|small/i,
+    reply: () => ({ text: 'Вернула маленький размер.', patch: { size: 'S' } }),
+  },
+  {
+    id: 'dark',
+    test: /тёмн|темн|dark|градиент/i,
+    reply: () => ({ text: 'Готово.', patch: { background: 'linear-gradient(135deg,#1c1c1e,#3a3a3c)' } }),
   },
 ]
 
 export const fallback: AiReply = {
-  text: 'Пока я умею вот это:',
-  chips: ['Сделай виджет погоды', 'Добавь фото на фон', 'Прогноз на неделю'],
+  text: 'Пока я умею вот это. Выберите подсказку ниже.',
+  suggestions: ['Сделай виджет погоды', 'Добавь фото моей собаки на фон', 'Покажи шаги за сегодня'],
 }
 
-export function respond(input: string, spec: WidgetSpec): AiReply {
-  const rule = rules.find((r) => r.test.test(input))
-  return rule ? rule.reply(spec) : fallback
+/** Suggestions before the first message */
+export const starterSuggestions = ['Сделай виджет погоды', 'Покажи шаги за сегодня', 'Ближайшие встречи']
+
+export const findRule = (input: string) => rules.find((r) => r.test.test(input))
+
+export const permissionCopy: Record<Permission, { title: string; text: string }> = {
+  location: { title: 'Разрешить доступ к геопозиции?', text: 'Чтобы показывать погоду там, где вы находитесь.' },
+  photos: { title: 'Разрешить доступ к фото?', text: 'Вы выберете одно фото, остальные останутся закрытыми.' },
+  calendar: { title: 'Разрешить доступ к календарю?', text: 'Виджет покажет ближайшие события.' },
+  health: { title: 'Разрешить доступ к Здоровью?', text: 'Виджет покажет шаги за сегодня.' },
 }

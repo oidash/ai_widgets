@@ -1,85 +1,106 @@
 import { createContext, useContext, useReducer, type ReactNode } from 'react'
-import type { ChatMessage, WidgetSpec } from '../data/types'
-import { newWidget } from '../data/templates'
+import type { ChatMessage, Permission, WidgetSpec } from '@/data/types'
+import { featured, newWidget } from '@/data/templates'
+import { starterSuggestions } from '@/data/aiScript'
 
 /**
- * App state + navigation in one small reducer (no router library).
- * Screens: home → editor → preview. Sheets (howTo, connections) overlay a screen.
+ * All app state + navigation in one reducer (no router library).
+ * Screens: home → chat. The chat screen has an expandable top panel (widget) and
+ * a permission drawer; both are state here so any component can drive them.
  */
-export type Screen = 'home' | 'editor' | 'preview'
-export type Sheet = 'none' | 'howTo' | 'connections'
+export type Screen = 'home' | 'chat'
 
 export interface AppState {
   screen: Screen
-  sheet: Sheet
-  /** Widget being edited / previewed */
+  /** Carousel selection on Home (one is preselected) */
+  selectedId: string
+  /** Widget being edited */
   draft: WidgetSpec
-  /** First prompt typed on Home, handed to the editor */
-  initialPrompt?: string
-  /** Chat history of the current draft (kept while going editor ↔ preview) */
-  chat: ChatMessage[]
-  /** AI is "generating" — widget shows the reveal state */
+  messages: ChatMessage[]
+  suggestions: string[]
+  /** AI is "generating": widget shows the reveal state */
   busy: boolean
-  /** "Мои" shelf on Home, appears after the first save */
-  saved: WidgetSpec[]
+  /** Top panel expanded (big widget + "Использовать") */
+  expanded: boolean
+  /** "Использовать" pressed: how-to block is shown */
+  used: boolean
+  /** Permission drawer is open for this permission; `prompt` is resumed after the answer */
+  permissionAsk?: { permission: Permission; prompt: string }
+  granted: Permission[]
+  denied: Permission[]
 }
 
 export type Action =
-  | { type: 'openEditor'; widget?: WidgetSpec; prompt?: string }
-  | { type: 'updateDraft'; patch: Partial<WidgetSpec> }
-  | { type: 'consumePrompt' }
-  | { type: 'addMessage'; message: ChatMessage }
-  | { type: 'setBusy'; busy: boolean }
-  | { type: 'openPreview' }
-  | { type: 'backToEditor' }
-  | { type: 'addToHome' }   // saves draft, opens how-to sheet
+  | { type: 'select'; id: string }
+  | { type: 'openChat'; widget?: WidgetSpec }
   | { type: 'goHome' }
-  | { type: 'openSheet'; sheet: Sheet }
-  | { type: 'closeSheet' }
+  | { type: 'updateDraft'; patch: Partial<WidgetSpec> }
+  | { type: 'addMessage'; message: ChatMessage }
+  | { type: 'setSuggestions'; suggestions: string[] }
+  | { type: 'setBusy'; busy: boolean }
+  | { type: 'setExpanded'; expanded: boolean }
+  | { type: 'use' }
+  | { type: 'askPermission'; permission: Permission; prompt: string }
+  | { type: 'answerPermission'; allow: boolean }
 
-const initial: AppState = { screen: 'home', sheet: 'none', draft: newWidget(), chat: [], busy: false, saved: [] }
+const initial: AppState = {
+  screen: 'home',
+  selectedId: featured[0].id,
+  draft: newWidget(),
+  messages: [],
+  suggestions: starterSuggestions,
+  busy: false,
+  expanded: false,
+  used: false,
+  granted: [],
+  denied: [],
+}
 
 function reducer(s: AppState, a: Action): AppState {
   switch (a.type) {
-    case 'openEditor':
+    case 'select':
+      return { ...s, selectedId: a.id }
+    case 'openChat':
       return {
-        ...s, screen: 'editor', sheet: 'none', initialPrompt: a.prompt, chat: [], busy: false,
+        ...s, screen: 'chat', messages: [], suggestions: starterSuggestions, busy: false, expanded: false, used: false,
         draft: a.widget ? { ...a.widget, id: `w-${Date.now()}` } : newWidget(),
       }
+    case 'goHome':
+      return { ...s, screen: 'home', permissionAsk: undefined }
     case 'updateDraft':
       return { ...s, draft: { ...s.draft, ...a.patch } }
-    case 'consumePrompt':
-      return { ...s, initialPrompt: undefined }
     case 'addMessage':
-      return { ...s, chat: [...s.chat, a.message] }
+      return { ...s, messages: [...s.messages, a.message] }
+    case 'setSuggestions':
+      return { ...s, suggestions: a.suggestions }
     case 'setBusy':
       return { ...s, busy: a.busy }
-    case 'openPreview':
-      return { ...s, screen: 'preview' }
-    case 'backToEditor':
-      return { ...s, screen: 'editor', sheet: 'none' }
-    case 'addToHome': {
-      const saved = [s.draft, ...s.saved.filter((w) => w.id !== s.draft.id)]
-      return { ...s, saved, sheet: 'howTo' }
+    case 'setExpanded':
+      return { ...s, expanded: a.expanded, used: a.expanded ? s.used : false }
+    case 'use':
+      return { ...s, used: true, expanded: true }
+    case 'askPermission':
+      return { ...s, permissionAsk: { permission: a.permission, prompt: a.prompt } }
+    case 'answerPermission': {
+      if (!s.permissionAsk) return s
+      const p = s.permissionAsk.permission
+      return a.allow
+        ? { ...s, granted: [...s.granted, p], permissionAsk: undefined }
+        : { ...s, denied: [...s.denied, p], permissionAsk: undefined }
     }
-    case 'goHome':
-      return { ...s, screen: 'home', sheet: 'none', initialPrompt: undefined }
-    case 'openSheet':
-      return { ...s, sheet: a.sheet }
-    case 'closeSheet':
-      return { ...s, sheet: 'none' }
   }
 }
 
-const Ctx = createContext<{ state: AppState; dispatch: (a: Action) => void } | null>(null)
+type Ctx = { state: AppState; dispatch: (a: Action) => void }
+const AppCtx = createContext<Ctx | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initial)
-  return <Ctx.Provider value={{ state, dispatch }}>{children}</Ctx.Provider>
+  return <AppCtx.Provider value={{ state, dispatch }}>{children}</AppCtx.Provider>
 }
 
 export function useApp() {
-  const v = useContext(Ctx)
+  const v = useContext(AppCtx)
   if (!v) throw new Error('useApp must be used inside AppProvider')
   return v
 }

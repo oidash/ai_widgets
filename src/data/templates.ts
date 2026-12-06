@@ -1,16 +1,30 @@
 import type { WidgetSpec } from './types'
 
-/** Gallery on Home. Mock data; real content comes in the "Home" thread. */
-export const templates: WidgetSpec[] = [
-  { id: 't-weather', kind: 'weather', title: 'Погода', size: 'S',
-    background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { city: 'Москва', temp: 3 } },
-  { id: 't-calendar', kind: 'calendar', title: 'Календарь', size: 'M',
-    background: '#ffffff', options: {} },
-  { id: 't-steps', kind: 'steps', title: 'Шаги', size: 'S',
+/**
+ * Mock content for Home. Placeholders for now; later threads fill real visuals.
+ * `featured` = horizontal carousel (one is preselected), `examples` = grid below.
+ */
+export const featured: WidgetSpec[] = [
+  { id: 'f-weather', kind: 'weather', title: 'Погода', size: 'S',
+    background: 'linear-gradient(180deg,#4a90e2,#7fb5f0)', options: { temp: 3 } },
+  { id: 'f-calendar', kind: 'calendar', title: 'Календарь', size: 'S',
+    background: 'linear-gradient(180deg,#ff6b6b,#ff9f80)', options: {} },
+  { id: 'f-steps', kind: 'steps', title: 'Шаги', size: 'S',
     background: 'linear-gradient(180deg,#34c759,#30b0c7)', options: { steps: 6840 } },
-  { id: 't-quote', kind: 'quote', title: 'Цитата дня', size: 'M',
-    background: 'linear-gradient(135deg,#1c1c1e,#3a3a3c)', options: {} },
+  { id: 'f-photo', kind: 'photo', title: 'Фото дня', size: 'S',
+    background: 'linear-gradient(180deg,#af52de,#ff7eb3)', options: {} },
 ]
+
+export const examples: WidgetSpec[] = [
+  { id: 'e-quote', kind: 'quote', title: 'Цитата дня', size: 'S', background: 'linear-gradient(135deg,#1c1c1e,#3a3a3c)', options: {} },
+  { id: 'e-battery', kind: 'battery', title: 'Батарея', size: 'S', background: 'linear-gradient(135deg,#30d158,#0a84ff)', options: {} },
+  { id: 'e-blank-1', kind: 'blank', title: 'Пример', size: 'S', background: 'linear-gradient(135deg,#ffd60a,#ff9f0a)', options: {} },
+  { id: 'e-blank-2', kind: 'blank', title: 'Пример', size: 'S', background: 'linear-gradient(135deg,#64d2ff,#5e5ce6)', options: {} },
+  { id: 'e-blank-3', kind: 'blank', title: 'Пример', size: 'S', background: 'linear-gradient(135deg,#ff375f,#bf5af2)', options: {} },
+  { id: 'e-blank-4', kind: 'blank', title: 'Пример', size: 'S', background: 'linear-gradient(135deg,#8e8e93,#48484a)', options: {} },
+]
+
+export const allTemplates = [...featured, ...examples]
 
 export const newWidget = (overrides: Partial<WidgetSpec> = {}): WidgetSpec => ({
   id: `w-${Date.now()}`,
