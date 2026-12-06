@@ -2,6 +2,7 @@ import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowUp, Mic, Sparkles } from 'lucide-react'
 import { ImagesSquare } from '@phosphor-icons/react'
+import { BorderBeam } from 'border-beam'
 import { PromptSuggestion } from '@/components/prompt-kit/prompt-suggestion'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group'
 import { cn } from '@/lib/utils'
@@ -87,6 +88,8 @@ export const ChatInput = forwardRef<ChatInputHandle, {
       </div>
       <div className="px-4">
         <motion.div layoutId={PROMPT_LAYOUT_ID} transition={MORPH} style={{ borderRadius: 24 }} className="relative">
+          {/* Border beam (libraries.dev/beam, MIT): rainbow glow riding the field's edge, light theme */}
+          <BorderBeam size="md" theme="light" colorVariant="colorful" borderRadius={26}>
           <InputGroup className={cn(SURFACE, 'rounded-[26px] has-[[data-slot=input-group-control]:focus-visible]:border-black/10 has-[[data-slot=input-group-control]:focus-visible]:ring-0')}>
             <InputGroupTextarea
               ref={area}
@@ -140,6 +143,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
               </div>
             </InputGroupAddon>
           </InputGroup>
+          </BorderBeam>
           {/* The button's look fades away once it has landed */}
           <motion.div
             aria-hidden
