@@ -28,10 +28,12 @@ const WIDGET_IN = {
 /** Old widget leaving when a request starts */
 const WIDGET_OUT = { exit: { opacity: 0, scale: 0.96, filter: 'blur(4px)', transition: { duration: 0.2, ease: 'easeIn' } } } as const
 
-export function WidgetStage({ spec, scale, busy, onClick }: {
+export function WidgetStage({ spec, scale, busy, empty = false, onClick }: {
   spec: WidgetSpec
   scale: number
   busy: boolean
+  /** Nothing generated yet (Generate flow before the first prompt): show the placeholder, still */
+  empty?: boolean
   onClick?: () => void
 }) {
   // A new revision each time a request finishes, so the widget re-enters even if the spec looks the same
@@ -44,9 +46,9 @@ export function WidgetStage({ spec, scale, busy, onClick }: {
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      {busy ? (
+      {busy || empty ? (
         <motion.div key="placeholder" {...PLACEHOLDER}>
-          <WidgetPlaceholder size={spec.size} scale={scale} />
+          <WidgetPlaceholder size={spec.size} scale={scale} sweep={busy} />
         </motion.div>
       ) : (
         <motion.div key={`widget-${rev}`} {...WIDGET_IN} {...WIDGET_OUT}>
@@ -58,21 +60,21 @@ export function WidgetStage({ spec, scale, busy, onClick }: {
 }
 
 /** Same footprint and corner radius as the widget: a soft grey tile with a light sweeping across it */
-function WidgetPlaceholder({ size, scale }: { size: WidgetSpec['size']; scale: number }) {
+function WidgetPlaceholder({ size, scale, sweep }: { size: WidgetSpec['size']; scale: number; sweep: boolean }) {
   const { w, h } = WIDGET_SIZE[size]
   return (
     <div
-      aria-label="Updating widget"
+      aria-label={sweep ? 'Updating widget' : 'Your widget will appear here'}
       style={{ width: w * scale, height: h * scale, borderRadius: 22 * scale }}
       className="relative shrink-0 overflow-hidden bg-neutral-100 shadow-xl shadow-black/5"
     >
-      <motion.div
+      {sweep && <motion.div
         aria-hidden
         className="absolute inset-y-0 w-2/3 bg-gradient-to-r from-transparent via-white/80 to-transparent"
         initial={{ x: '-100%' }}
         animate={{ x: '250%' }}
         transition={{ duration: 1.3, ease: 'easeInOut', repeat: Infinity }}
-      />
+      />}
     </div>
   )
 }

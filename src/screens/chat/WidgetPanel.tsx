@@ -46,7 +46,7 @@ export function GlassButton({ label, onClick, children, className }: {
  */
 export function WidgetPanel() {
   const { state, dispatch } = useApp()
-  const { expanded, used, draft, busy } = state
+  const { expanded, used, draft, busy, ready } = state
   const setExpanded = (v: boolean) => {
     ;(document.activeElement as HTMLElement | null)?.blur() // close the keyboard
     dispatch({ type: 'setExpanded', expanded: v })
@@ -70,7 +70,7 @@ export function WidgetPanel() {
           >
             <ChevronLeft className="size-[22px] -translate-x-px" strokeWidth={2.2} />
           </button>
-          {!expanded && (
+          {!expanded && ready && (
             <GlassButton label="Expand" onClick={() => setExpanded(true)} className="pointer-events-auto animate-in fade-in zoom-in-75 duration-300">
               <Maximize2 className="size-[18px]" strokeWidth={2} />
             </GlassButton>
@@ -81,11 +81,11 @@ export function WidgetPanel() {
           <div className="pointer-events-auto flex flex-col items-center gap-3">
             {!expanded && (
               <motion.div layoutId="widget-hero" transition={HERO}>
-                <WidgetStage spec={draft} scale={small} busy={busy} onClick={() => setExpanded(true)} />
+                <WidgetStage spec={draft} scale={small} busy={busy} empty={!ready} onClick={ready ? () => setExpanded(true) : undefined} />
               </motion.div>
             )}
             {/* Small white "Use widget": the same button grows into the big black one in the preview */}
-            {!expanded && (
+            {!expanded && ready && (
               <motion.button
                 layoutId="use-widget"
                 transition={HERO}
@@ -138,10 +138,10 @@ export function WidgetPanel() {
                     <motion.span key="added" layout="position" className="flex items-center gap-2"
                       initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
                       <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 18, delay: 0.05 }}
-                        className="grid size-6 place-items-center rounded-full bg-[#34C759] text-white">
-                        <Check className="size-4" strokeWidth={3} />
+                        className="grid place-items-center">
+                        <Check className="size-[22px]" strokeWidth={2.6} />
                       </motion.span>
-                      Widget added
+                      Saved to AI Widgets
                     </motion.span>
                   ) : (
                     <motion.span key="use" layout="position" exit={{ opacity: 0, scale: 0.9 }}>Use widget</motion.span>
