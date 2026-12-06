@@ -1,13 +1,17 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowUp, ImagePlus, Mic, Sparkles } from 'lucide-react'
-import { Suggestion, Suggestions } from '@/components/ai-elements/suggestion'
+import { ArrowUp, Mic, Sparkles } from 'lucide-react'
+import { ImagesSquare } from '@phosphor-icons/react'
+import { PromptSuggestion } from '@/components/prompt-kit/prompt-suggestion'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group'
 import { cn } from '@/lib/utils'
 
 /** Shared by Home CTA and chat input so Motion morphs one into the other */
 export const PROMPT_LAYOUT_ID = 'prompt-shell'
 export const MORPH = { type: 'spring', stiffness: 170, damping: 26 } as const
+
+/** One edge for the input and the suggestion pills (Daria): thin hairline + small soft shadow */
+export const SURFACE = 'border border-black/[0.08] bg-background shadow-[0_1px_2px_rgba(0,0,0,0.04),0_2px_8px_rgba(0,0,0,0.04)]'
 
 /** What the drawn iOS keyboard needs to type into the field */
 export interface ChatInputHandle {
@@ -30,7 +34,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
   onFocusChange: (focused: boolean) => void
   onTextChange?: (text: string) => void
   placeholder: string
-  /** Photo button: starts the "add a photo" step (system photo-access alert) */
+  /** Photo button (Phosphor ImagesSquare until Daria sends an icon pack): starts the "add a photo" step (system photo-access alert) */
   onPhoto?: () => void
 }>(function ChatInput({ suggestions, disabled, onSend, onFocusChange, onTextChange, placeholder, onPhoto }, ref) {
   const [text, setTextState] = useState('')
@@ -67,14 +71,23 @@ export const ChatInput = forwardRef<ChatInputHandle, {
 
   return (
     <div className="flex flex-col gap-2 pt-2">
-      <Suggestions className="px-4 animate-in fade-in slide-in-from-bottom-2 delay-200 duration-500 fill-mode-both">
+      {/* prompt-kit suggestions: pills that wrap (no sideways scroll); a tap puts the text into the field, Send sends it */}
+      <div className="flex flex-wrap gap-2 px-4 animate-in fade-in slide-in-from-bottom-2 delay-200 duration-500 fill-mode-both">
         {suggestions.map((s) => (
-          <Suggestion key={s} suggestion={s} onClick={submit} disabled={disabled} className="bg-background" />
+          <PromptSuggestion
+            key={s}
+            disabled={disabled}
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => setText(s)}
+            className={cn(SURFACE, 'h-9 px-4 text-foreground hover:bg-background active:scale-[0.97]')}
+          >
+            {s}
+          </PromptSuggestion>
         ))}
-      </Suggestions>
+      </div>
       <div className="px-4">
         <motion.div layoutId={PROMPT_LAYOUT_ID} transition={MORPH} style={{ borderRadius: 24 }} className="relative">
-          <InputGroup className="rounded-[26px] border-black/[0.06] bg-background shadow-[0_4px_20px_rgba(0,0,0,0.06)] has-[[data-slot=input-group-control]:focus-visible]:border-black/10 has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+          <InputGroup className={cn(SURFACE, 'rounded-[26px] has-[[data-slot=input-group-control]:focus-visible]:border-black/10 has-[[data-slot=input-group-control]:focus-visible]:ring-0')}>
             <InputGroupTextarea
               ref={area}
               rows={1}
@@ -101,7 +114,7 @@ export const ChatInput = forwardRef<ChatInputHandle, {
                 onClick={() => { area.current?.blur(); onPhoto?.() }}
                 className="size-8 rounded-full text-foreground/70 hover:bg-muted"
               >
-                <ImagePlus className="size-[19px]" strokeWidth={2} />
+                <ImagesSquare className="size-[21px]" />
               </InputGroupButton>
               <div className="flex items-center gap-1">
                 <InputGroupButton
