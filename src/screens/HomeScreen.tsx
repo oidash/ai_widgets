@@ -4,6 +4,7 @@ import { examples, featured } from '@/data/templates'
 import { Carousel3D } from '@/components/Carousel3D'
 import { Button } from '@/components/ui/button'
 import { CarouselDots } from '@/components/ui/carousel-dots'
+import { ProgressiveBlur } from '@/components/ProgressiveBlur'
 import { cn } from '@/lib/utils'
 
 /**
@@ -77,11 +78,9 @@ export function HomeScreen() {
         </section>
       </div>
 
-      {/* Top blur so scrolled content doesn't clash with the status bar */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[var(--safe-top)] bg-background/80 backdrop-blur-md" />
-
-      {/* White blur over the bottom of the scroll; the gallery peeks out under it */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[150px] bg-gradient-to-t from-background via-background/85 to-background/0 backdrop-blur-md [mask-image:linear-gradient(to_top,black_55%,transparent)]" />
+      {/* Progressive blur edges at the top and bottom of the scroll */}
+      <ProgressiveBlur side="top" height={110} />
+      <ProgressiveBlur side="bottom" height={150} />
     </div>
   )
 }
