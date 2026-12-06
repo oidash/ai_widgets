@@ -25,7 +25,6 @@ const WEEK: { date: string; day: string; icon: Icon; t: number }[] = [
   { date: 'Dec 13', day: 'SAT', icon: 'sun', t: 33 },
   { date: 'Dec 14', day: 'SUN', icon: 'sun', t: 34 },
 ]
-const TODAY = 'MON'
 
 export function WeatherWidget({ spec }: { spec: WidgetSpec }) {
   const photo = !!spec.options.photo
@@ -68,7 +67,7 @@ function Classic() {
           <div className="mt-1 text-[40px] leading-none font-light tracking-[-0.03em]">32°</div>
         </div>
         <div className="pt-0.5 text-right text-[12px] leading-tight font-medium opacity-90">
-          <WeatherIcon kind="sun" className="mb-1 ml-auto size-[18px]" />
+          <LineIcon kind="sun" className="mb-1 ml-auto size-[18px]" />
           Sunny<br />H:34° L:26°
         </div>
       </div>
@@ -76,7 +75,7 @@ function Classic() {
         {WEEK.map(({ date, icon, t }) => (
           <div key={date} className="flex flex-col items-center gap-1">
             <span className="text-[10px] leading-none font-medium opacity-85">{date}</span>
-            <WeatherIcon kind={icon} className="size-[18px]" />
+            <LineIcon kind={icon} className="size-[18px]" />
             <span className="text-[13px] leading-none font-semibold">{t}°</span>
           </div>
         ))}
@@ -92,13 +91,13 @@ function Modern() {
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-1 text-[15px] leading-none font-semibold">Bangkok <PinArrow /></div>
-          <div className="-mt-0.5 -ml-1 flex items-start leading-[0.82]">
-            <span className="text-[70px] font-semibold tracking-[-0.06em]">32°</span>
-            <span className="mt-[9px] ml-0.5 text-[30px] leading-none font-extralight">C</span>
+          <div className="mt-2 -ml-1 flex items-start leading-[0.82]">
+            <span className="text-[64px] font-semibold tracking-[-0.06em]">32°</span>
+            <span className="mt-[8px] ml-0.5 text-[28px] leading-none font-extralight">C</span>
           </div>
         </div>
         <div className="flex flex-col items-start gap-1.5 pt-0.5">
-          <WeatherIcon kind="sun" className="size-[22px]" />
+          <WeatherIcon kind="sun" className="size-[20px]" />
           <span className="text-[12px] leading-none font-medium">Feels like 36°</span>
           <div className="flex gap-1">
             <Pill>↑ 34°</Pill>
@@ -108,13 +107,10 @@ function Modern() {
       </div>
       <div className="flex items-end justify-between">
         {WEEK.map(({ day, icon, t }) => (
-          <div
-            key={day}
-            className={`flex w-[40px] flex-col items-center gap-[5px] rounded-[12px] py-1.5 ${day === TODAY ? 'bg-white text-neutral-900' : ''}`}
-          >
-            <span className={`font-mono text-[10px] leading-none tracking-[0.06em] ${day === TODAY ? 'font-semibold' : 'opacity-85'}`}>{day}</span>
-            <LineIcon kind={icon} className="size-[15px]" />
-            <span className="text-[11px] leading-none font-medium">{t}°</span>
+          <div key={day} className="flex w-[40px] flex-col items-center py-1.5">
+            <span className="font-mono text-[10px] leading-none tracking-[0.06em] opacity-85">{day}</span>
+            <WeatherIcon kind={icon} className="mt-[3px] size-[15px]" />
+            <span className="mt-[5px] text-[11px] leading-none font-medium">{t}°</span>
           </div>
         ))}
       </div>
@@ -144,7 +140,7 @@ const PinArrow = () => (
   <svg viewBox="0 0 12 12" className="size-3" aria-hidden><path fill="currentColor" d="M11 1 1 5.2l4.4 1.4L6.8 11 11 1Z" /></svg>
 )
 
-/** Minimal thin-line glyphs for the modern layout */
+/** Minimal thin-line glyphs (classic layout) */
 function LineIcon({ kind, className }: { kind: Icon; className?: string }) {
   const cloud = 'M7.5 18.5h9a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.4 2.9 2.9 0 0 0 .2 5.8Z'
   return (
