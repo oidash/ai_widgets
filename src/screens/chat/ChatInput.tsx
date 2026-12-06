@@ -71,9 +71,10 @@ export const ChatInput = forwardRef<ChatInputHandle, {
 
   return (
     <div className="flex flex-col gap-2 pt-2">
-      {/* prompt-kit suggestions: pills that wrap (no sideways scroll); a tap puts the text into the field, Send sends it */}
+      {/* prompt-kit suggestions: pills that wrap (no sideways scroll); a tap puts the text into the field, Send sends it.
+          The tapped pill leaves the row while its text sits in the field (Daria 2026-12-07); clearing the field brings it back */}
       <div className="flex flex-wrap gap-2 px-4 animate-in fade-in slide-in-from-bottom-2 delay-200 duration-500 fill-mode-both">
-        {suggestions.map((s) => (
+        {suggestions.filter((s) => s !== text.trim()).map((s) => (
           <PromptSuggestion
             key={s}
             disabled={disabled}
