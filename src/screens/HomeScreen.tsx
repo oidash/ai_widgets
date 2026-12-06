@@ -8,7 +8,7 @@ import { MORPH, PROMPT_LAYOUT_ID } from '@/screens/chat/ChatInput'
 import { CarouselDots } from '@/components/ui/carousel-dots'
 import { ProgressiveBlur } from '@/components/ProgressiveBlur'
 import { WiggleTile } from '@/components/wigggle/WiggleTile'
-import { Rise, RiseText } from '@/components/Rise'
+import { Fade, RiseText, RISE_DURATION, riseEnd } from '@/components/Rise'
 import { Masonry } from '@/components/ui/masonry'
 import { useEffect, useState } from 'react'
 
@@ -28,7 +28,12 @@ const GALLERY_W = 350
 const GALLERY_GAP = 16
 
 const TITLE = 'Make a widget that’s fully yours'
-/** Entrance (Animata per-character rise): title letters, then carousel, dots, 'or…', CTA, gallery heading. */
+/**
+ * Entrance (Daria 2026-12-06): only the title rises letter by letter (Animata). Everything else is a plain
+ * fade-in that starts after the title has landed, in order: widgets (carousel + dots) → CTA → gallery.
+ */
+const TITLE_DONE = riseEnd(TITLE) + RISE_DURATION
+const ENTER = { widgets: TITLE_DONE + 0.1, cta: TITLE_DONE + 0.45, gallery: TITLE_DONE + 0.8 }
 let visited = false
 
 export function HomeScreen() {
@@ -50,7 +55,7 @@ export function HomeScreen() {
             <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight"><RiseText text={TITLE} /></h1>
           </header>
 
-          <Rise delay={0.3}>
+          <Fade delay={ENTER.widgets}>
             {CAROUSEL === 'wiggle' ? (
               <WigglingCarousel
                 items={featured}
@@ -66,20 +71,20 @@ export function HomeScreen() {
                 renderItem={(w) => <WiggleTile id={w.wiggleId!} width={170} />}
               />
             )}
-          </Rise>
+          </Fade>
 
-          <Rise delay={0.4}>
+          <Fade delay={ENTER.widgets}>
             <CarouselDots
               count={featured.length}
               index={index}
               onSelect={(i) => dispatch({ type: 'select', id: featured[i].id })}
             />
-          </Rise>
+          </Fade>
 
           <div className="flex w-full flex-col items-center gap-4 px-5 pt-[50px]">
-            <RiseText text="or describe your own" delay={0.5} className="text-[13px] font-medium text-muted-foreground" />
-            {/* No rise when coming back from chat: the button is morphing back from the input then */}
-            <Rise delay={0.6} skip={!firstVisit} className="w-full">
+            <Fade delay={ENTER.cta} className="text-[13px] font-medium text-muted-foreground">or describe your own</Fade>
+            {/* No fade when coming back from chat: the button is morphing back from the input then */}
+            <Fade delay={ENTER.cta} skip={!firstVisit} className="w-full">
               {/* Morphs into the chat input on the next screen (shared layoutId, see ChatInput) */}
               <motion.button
                 layoutId={PROMPT_LAYOUT_ID}
@@ -92,15 +97,15 @@ export function HomeScreen() {
                 <Sparkles className="size-5" />
                 Generate widget
               </motion.button>
-            </Rise>
+            </Fade>
           </div>
         </div>
 
         {/* Gallery grid, peeks out under the blur */}
+        <Fade delay={ENTER.gallery}>
         <section className="px-5 pt-4 pb-40">
-          <h2 className="font-display pb-5 text-[24px] leading-tight font-semibold tracking-tight"><RiseText text="Ready-made widgets" delay={0.7} /></h2>
+          <h2 className="font-display pb-5 text-[24px] leading-tight font-semibold tracking-tight">Ready-made widgets</h2>
           {/* Masonry (2 columns): small widgets take one column, wide and large ones span both */}
-          <Rise delay={0.8}>
             <Masonry
               width={GALLERY_W}
               gap={GALLERY_GAP}
@@ -123,8 +128,8 @@ export function HomeScreen() {
                 }
               })}
             />
-          </Rise>
         </section>
+        </Fade>
       </div>
 
       {/* Progressive blur edges at the top and bottom of the scroll */}

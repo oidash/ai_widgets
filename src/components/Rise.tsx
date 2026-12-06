@@ -55,3 +55,19 @@ export function Rise({ delay = 0, skip = false, className, children }: { delay?:
 
 /** When a RiseText of `text` starting at `delay` finishes its last letter */
 export const riseEnd = (text: string, delay = 0) => delay + text.replace(/ /g, '').length * RISE_STAGGER
+
+/** Plain fade-in (opacity only) for everything that isn't the title. `delay` in seconds. */
+export const FADE_DURATION = 0.6
+export function Fade({ delay = 0, skip = false, className, children }: { delay?: number; skip?: boolean; className?: string; children: ReactNode }) {
+  if (skip) return <div className={className}>{children}</div>
+  return (
+    <motion.div
+      className={cn(className)}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: FADE_DURATION, ease: 'easeOut', delay }}
+    >
+      {children}
+    </motion.div>
+  )
+}
