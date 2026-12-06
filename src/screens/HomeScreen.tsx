@@ -21,7 +21,7 @@ export function HomeScreen() {
         {/* First view: header + carousel, fills the screen minus the peeking gallery */}
         <div className="flex min-h-[calc(844px-var(--safe-top)-190px)] flex-col items-center justify-center gap-8 max-[500px]:min-h-[calc(100dvh-190px)]">
           <header className="px-6">
-            <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight">AI виджеты</h1>
+            <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight">AI Widgets</h1>
             <p className="mt-2 text-[17px] text-muted-foreground">Опишите словами, мы соберём виджет</p>
           </header>
 
