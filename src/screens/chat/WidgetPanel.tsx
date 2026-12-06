@@ -1,94 +1,126 @@
-import { useRef, useState, type PointerEvent } from 'react'
-import { ChevronLeft } from 'lucide-react'
-import { motion } from 'motion/react'
+import { ChevronLeft, Maximize2, Minimize2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useApp } from '@/app/store'
 import { WIDGET_SIZE } from '@/components/widget/WidgetView'
 import { WidgetStage } from '@/components/widget/WidgetStage'
+import { ProgressiveBlur } from '@/components/ProgressiveBlur'
 import { HowToBlock } from './HowToBlock'
 import { cn } from '@/lib/utils'
 
-/** Panel height when collapsed; the chat starts below it. */
-export const PANEL_COLLAPSED = 231 // about a quarter of the 844pt screen; grabber sits clear of the widget's shadow
-const DRAG_THRESHOLD = 60
+/** Height of the widget area at the top; the thread scrolls up under its blur */
+export const PANEL_COLLAPSED = 231
 
 /** Widget fits these boxes; expanded = scale up only */
 const fit = (size: keyof typeof WIDGET_SIZE, maxW: number, maxH: number, maxScale: number) =>
   Math.min(maxScale, maxW / WIDGET_SIZE[size].w, maxH / WIDGET_SIZE[size].h)
 
+const HERO = { type: 'spring', stiffness: 320, damping: 32 } as const
+
+/** Round "Liquid Glass" icon button: translucent white, blurred backdrop, bright rim */
+export function GlassButton({ label, onClick, children, className }: {
+  label: string; onClick: () => void; children: React.ReactNode; className?: string
+}) {
+  return (
+    <button
+      aria-label={label}
+      onClick={onClick}
+      onPointerDown={(e) => e.preventDefault()}
+      className={cn(
+        'grid size-10 place-items-center rounded-full bg-white/45 text-foreground backdrop-blur-xl backdrop-saturate-150',
+        'shadow-[inset_0_1px_0_rgba(255,255,255,0.9),inset_0_0_0_1px_rgba(255,255,255,0.6),0_6px_20px_rgba(0,0,0,0.10)]',
+        'transition-transform active:scale-90',
+        className,
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
 /**
- * Top panel of the chat screen, behaves like a sheet pulled from the top.
- * Collapsed: widget only. Expanded (tap the widget or drag/tap the grabber):
- * panel fills the screen, widget scales up, "Use widget" appears. "Use widget" reveals the
- * how-to block below. Drag the grabber up or tap the chevron to collapse.
+ * Top of the chat screen. No sheet: the widget floats over the Home-style progressive blur and the thread
+ * scrolls up under it. A glass Expand button at the widget's bottom-right opens the full-screen preview:
+ * widget centred, "Use widget" under it, on translucent white with the blur behind. "Use widget" adds the
+ * how-to block. Tapping the backdrop or the collapse button returns to the chat.
  */
 export function WidgetPanel() {
   const { state, dispatch } = useApp()
   const { expanded, used, draft, busy } = state
-  const [dragY, setDragY] = useState(0)
-  const start = useRef<number | null>(null)
-
-  const setExpanded = (v: boolean) => dispatch({ type: 'setExpanded', expanded: v })
-  const scale = expanded ? fit(draft.size, 350, 400, 1.7) : fit(draft.size, 262, 124, 1)
-
-  const onDown = (e: PointerEvent) => { start.current = e.clientY; (e.currentTarget as Element).setPointerCapture(e.pointerId) }
-  const onMove = (e: PointerEvent) => { if (start.current !== null) setDragY(e.clientY - start.current) }
-  const onUp = () => {
-    if (Math.abs(dragY) < 4) setExpanded(!expanded)           // tap on grabber toggles
-    else if (!expanded && dragY > DRAG_THRESHOLD) setExpanded(true)
-    else if (expanded && dragY < -DRAG_THRESHOLD) setExpanded(false)
-    start.current = null
-    setDragY(0)
+  const setExpanded = (v: boolean) => {
+    ;(document.activeElement as HTMLElement | null)?.blur() // close the keyboard
+    dispatch({ type: 'setExpanded', expanded: v })
   }
 
-  // Height follows the finger while dragging
-  const dragging = start.current !== null && dragY !== 0
-  const height = expanded ? `calc(100% + ${Math.min(0, dragY)}px)` : `${PANEL_COLLAPSED + Math.max(0, dragY)}px`
+  const small = fit(draft.size, 262, 124, 1)
+  const big = fit(draft.size, 350, 400, 1.7)
 
   return (
-    <section
-      className={cn(
-        'absolute inset-x-0 top-0 z-10 flex flex-col animate-in fade-in slide-in-from-top-4 duration-500 overflow-hidden rounded-b-[38px] bg-background shadow-[0_8px_30px_rgba(0,0,0,0.08)]',
-        !dragging && 'transition-[height] duration-500 ease-ios',
-      )}
-      style={{ height }}
-    >
-      {/* Back floats top-left so the collapsed panel can spend its height on the widget */}
-      <nav className="absolute top-safe-top left-0 z-10 flex h-11 items-center px-2">
-        <button
-          aria-label="Back"
-          onClick={() => dispatch({ type: 'goHome' })}
-          className="ml-2 grid size-10 place-items-center rounded-full bg-muted text-foreground transition-transform active:scale-90"
-        >
-          <ChevronLeft className="size-[22px] -translate-x-px" strokeWidth={2.2} />
-        </button>
-      </nav>
+    <>
+      {/* Collapsed: blur band + back + widget + glass Expand */}
+      <section className="pointer-events-none absolute inset-x-0 top-0 z-20 animate-in fade-in duration-500" style={{ height: PANEL_COLLAPSED }}>
+        <ProgressiveBlur side="top" height={PANEL_COLLAPSED + 24} />
+        <div aria-hidden className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-muted via-muted/60 to-transparent" style={{ height: PANEL_COLLAPSED * 0.75 }} />
 
-      <div className={cn('no-scrollbar flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-5', expanded ? 'pt-[calc(var(--safe-top)+52px)]' : 'pt-[calc(var(--safe-top)+4px)]')}>
-        <WidgetStage spec={draft} scale={scale} busy={busy} onClick={() => !expanded && setExpanded(true)} />
-
-        {expanded && (
-          // Same look as Home's "Generate widget" CTA
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            style={{ borderRadius: 999, backgroundColor: '#171717' }}
-            className="flex h-16 w-full shrink-0 items-center justify-center gap-2 text-[18px] font-semibold text-white animate-in fade-in slide-in-from-bottom-2 duration-500"
-            onClick={() => dispatch({ type: 'use' })}
+        <nav className="pointer-events-auto absolute top-safe-top left-2 z-30 flex h-11 items-center">
+          <button
+            aria-label="Back"
+            onClick={() => dispatch({ type: 'goHome' })}
+            className="grid size-10 place-items-center rounded-full bg-black/5 text-foreground transition-transform active:scale-90"
           >
-            Use widget
-          </motion.button>
+            <ChevronLeft className="size-[22px] -translate-x-px" strokeWidth={2.2} />
+          </button>
+        </nav>
+
+        <div className="absolute inset-x-0 z-30 flex justify-center" style={{ top: 'calc(var(--safe-top) + 4px)' }}>
+          <div className="pointer-events-auto relative">
+            {!expanded && (
+              <motion.div layoutId="widget-hero" transition={HERO}>
+                <WidgetStage spec={draft} scale={small} busy={busy} onClick={() => setExpanded(true)} />
+              </motion.div>
+            )}
+            {!expanded && (
+              <GlassButton label="Expand" onClick={() => setExpanded(true)} className="absolute bottom-0 left-[calc(100%+12px)] animate-in fade-in zoom-in-75 duration-300">
+                <Maximize2 className="size-[18px]" strokeWidth={2} />
+              </GlassButton>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Expanded: full-screen preview */}
+      <AnimatePresence>
+        {expanded && (
+          <motion.section
+            key="preview"
+            className="absolute inset-0 z-50 bg-white/70 backdrop-blur-2xl"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            onClick={() => setExpanded(false)}
+          >
+            <GlassButton label="Collapse" onClick={() => setExpanded(false)} className="absolute top-[calc(var(--safe-top)+2px)] right-4">
+              <Minimize2 className="size-[18px]" strokeWidth={2} />
+            </GlassButton>
+            <div className="no-scrollbar flex h-full flex-col items-center justify-center gap-6 overflow-y-auto px-5 py-[calc(var(--safe-top)+48px)]">
+              <motion.div layoutId="widget-hero" transition={HERO} onClick={(e) => e.stopPropagation()}>
+                <WidgetStage spec={draft} scale={big} busy={busy} />
+              </motion.div>
+              <motion.button
+                onClick={(e) => { e.stopPropagation(); dispatch({ type: 'use' }) }}
+                whileTap={{ scale: 0.97 }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0, transition: { delay: 0.12, ...HERO } }}
+                style={{ borderRadius: 999, backgroundColor: '#171717' }}
+                className="flex h-16 w-full shrink-0 items-center justify-center gap-2 text-[18px] font-semibold text-white"
+              >
+                Use widget
+              </motion.button>
+              {used && <div className="w-full" onClick={(e) => e.stopPropagation()}><HowToBlock /></div>}
+            </div>
+          </motion.section>
         )}
-
-        {expanded && used && <HowToBlock />}
-      </div>
-
-      {/* Grabber: drag down to expand, up to collapse */}
-      <div
-        className={cn('flex h-7 shrink-0 cursor-grab touch-none items-center justify-center', expanded && 'mb-[var(--safe-bottom)]')}
-        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}
-        aria-label={expanded ? 'Collapse' : 'Expand'} role="button"
-      >
-        <div className="h-[5px] w-9 rounded-full bg-muted-foreground/30" />
-      </div>
-    </section>
+      </AnimatePresence>
+    </>
   )
 }

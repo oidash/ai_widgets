@@ -41,7 +41,7 @@ export function ChatScreen() {
 
   return (
     <div className="absolute inset-0 bg-muted">
-      <div className="absolute inset-x-0 bottom-0" style={{ top: PANEL_COLLAPSED }}>
+      <div className="absolute inset-0">
         {/* Soft white blur behind the input, only while typing. Bottom-most layer: bubbles stay sharp above it */}
         <AnimatePresence>
           {focused && (
@@ -61,8 +61,8 @@ export function ChatScreen() {
         </AnimatePresence>
         <Conversation className="relative z-10 h-full" onPointerDown={() => focused && (document.activeElement as HTMLElement)?.blur()}>
           <ConversationContent
-            className="min-h-full justify-end gap-5 px-4 pt-6"
-            style={{ paddingBottom: dockH + kb + 12 }}
+            className="min-h-full justify-end gap-5 px-4"
+            style={{ paddingTop: PANEL_COLLAPSED + 8, paddingBottom: dockH + kb + 12 }}
           >
             {state.messages.map((m) => {
               if (m.from === 'user') return <UserMessage key={m.id}>{m.text}</UserMessage>
