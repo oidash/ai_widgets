@@ -18,8 +18,8 @@ export function HomeScreen() {
   return (
     <div className="absolute inset-0">
       <div className="no-scrollbar h-full overflow-y-auto pt-safe-top text-center">
-        {/* First view: header + carousel, fills the screen minus the peeking gallery */}
-        <div className="flex min-h-[calc(844px-var(--safe-top)-190px)] flex-col items-center justify-center gap-8 max-[500px]:min-h-[calc(100dvh-190px)]">
+        {/* First view (fixed layout tuned by Daria): title at 181px from screen top, cards at 357px, gallery peeks at ~670px */}
+        <div className="flex h-[600px] flex-col items-center gap-[2px] pt-[127px]">
           <header className="px-6">
             <h1 className="font-display text-[34px] leading-tight font-semibold tracking-tight">Make a widget that’s fully yours</h1>
             <p className="mt-2 text-[17px] text-muted-foreground">Choose a suggestion or describe your own idea from scratch</p>

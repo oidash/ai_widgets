@@ -68,7 +68,7 @@ export function Carousel3D<T>({ items, renderItem, index, onChange, cardWidth = 
     <div
       className={cn('relative w-full touch-pan-y overflow-hidden select-none', dragging ? 'cursor-grabbing' : 'cursor-grab', className)}
       style={{
-        height: cardHeight + 120,
+        height: cardHeight + 60, // 30px above and below the cards
         perspective,
         maskImage: `linear-gradient(90deg, transparent 0, #000 18%, #000 82%, transparent 100%)`,
       }}
