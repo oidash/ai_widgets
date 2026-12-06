@@ -342,7 +342,7 @@ function HomeStatus() {
       style={{ padding: INSET, background: 'linear-gradient(180deg, rgba(70,110,60,0.88) 0%, rgba(120,130,55,0.85) 100%)', backdropFilter: GLASS.backdropFilter, WebkitBackdropFilter: GLASS.WebkitBackdropFilter, boxShadow: GLASS.boxShadow }}
     >
       {rows.map((r) => (
-        <div key={r.text} className="flex min-h-0 flex-1 items-center gap-[10px] bg-black/20 px-[10px]" style={{ borderRadius: INNER_R }}>
+        <div key={r.text} className="flex h-[48px] shrink-0 items-center gap-[10px] bg-black/20 px-[10px]" style={{ borderRadius: INNER_R }}>
           <div className="relative shrink-0">
             <Img src={r.img} className="size-[28px] rounded-full" style={{ background: r.bg }} />
             {r.badge && (
@@ -354,7 +354,7 @@ function HomeStatus() {
           <span className="truncate text-[13px] font-medium">{r.text}</span>
         </div>
       ))}
-      <div className="flex shrink-0 justify-between">
+      <div className="mt-auto flex shrink-0 justify-between">
         <div className={btn}>
           <House className="size-[16px]" />
         </div>
